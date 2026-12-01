@@ -27,6 +27,7 @@ function loadConfig(overrides = {}) {
     kaspiPhoneDisplay: kaspiNorm ? formatPhone(kaspiNorm) : kaspiRaw,
     price: int(env.PRICE, 666),
     oldPrice: int(env.OLD_PRICE, 0), // зачёркнутая «старая» цена (0 — не показывать)
+    summaryTime: /^\d{1,2}:\d{2}$/.test(env.SUMMARY_TIME ?? '21:00') ? (env.SUMMARY_TIME ?? '21:00').padStart(5, '0') : '', // ежедневная сводка админу (пусто/off — выключено)
     accessDays: int(env.ACCESS_DAYS, 30), // сколько дней действует доступ после оплаты (0 — бессрочно)
     siteUrl: (env.SITE_URL || '').trim().replace(/\/+$/, ''),
     dataDir: path.resolve(env.DATA_DIR || path.join(ROOT, 'data')),

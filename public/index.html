@@ -163,6 +163,8 @@ footer{text-align:center;color:var(--faint);font-size:12.5px;padding:48px 16px c
 /* ---------- заставка «Семинар by Ару Базарбаевна» ---------- */
 .intro{position:fixed;inset:0;z-index:40;display:none;place-items:center;cursor:pointer;transition:opacity .9s ease,filter .9s ease,transform .9s ease}
 .intro-on .intro,.intro.out{display:grid}
+html.intro-on,html.intro-on body{overflow:hidden;height:100%;overscroll-behavior:none}
+.intro{touch-action:none}
 .intro-on .top,.intro-on main,.intro-on footer{opacity:0}
 .intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
 .in-c{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
@@ -192,6 +194,47 @@ footer{text-align:center;color:var(--faint);font-size:12.5px;padding:48px 16px c
 .enter .card{animation:rise 1.1s 1.55s cubic-bezier(.2,.8,.2,1) both}
 .enter .dirs li{animation:rise .8s calc(1.75s + var(--i,0) * 70ms) cubic-bezier(.2,.8,.2,1) both}
 .enter .perks{animation:rise 1s 2.3s cubic-bezier(.2,.8,.2,1) both}
+
+/* ---------- плашка для встроенных браузеров (Instagram, TikTok, Android WebView…) ---------- */
+.inapp{margin:28px auto 0;max-width:560px;display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--gold-line);background:var(--gold-soft);color:var(--text);font-size:13px}
+.inapp[hidden]{display:none}
+.inapp>svg{width:18px;height:18px;color:var(--gold);margin-top:1px}
+.inapp b{display:block;font-weight:600;font-size:13.5px;margin-bottom:2px}
+.inapp span{color:var(--muted)}
+.inapp .cp{align-self:center}
+
+/* ---------- тизер папки ---------- */
+.tz-k{margin:0 0 6px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.tz-pages{display:flex;justify-content:center;align-items:flex-end;gap:0;height:150px;margin:20px 0 6px}
+.tz-pg{position:relative;width:104px;height:140px;margin:0 -10px;border-radius:8px;overflow:hidden;background:#f3f1ec;border:1px solid var(--line-2);box-shadow:0 14px 30px -14px rgba(0,0,0,.7);transform:rotate(var(--r)) translateY(var(--y));transform-origin:50% 100%}
+.tz-pg img{width:100%;height:100%;object-fit:cover;object-position:top;filter:blur(1.6px) saturate(.85);transform:scale(1.06)}
+.tz-pg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(10,11,14,.35))}
+.tz-pg .tzl{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:grid;place-items:center;background:rgba(10,11,14,.72);color:var(--gold);z-index:1}
+.tz-pg .tzl svg{width:13px;height:13px;opacity:1}
+.tz-pg.ph{background:linear-gradient(180deg,var(--glass-3),var(--glass-2))}
+.tz-pg.ph::before{content:"";position:absolute;left:14px;right:14px;top:18px;height:70px;background:repeating-linear-gradient(180deg,var(--line-2) 0 3px,transparent 3px 10px)}
+.tz-files{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
+.tz-files li{display:flex;align-items:center;gap:11px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--text)}
+.tz-files li.more{color:var(--faint);justify-content:center;border-bottom:0}
+.tz-files .ex{flex:none;width:34px;height:20px;border-radius:5px;display:grid;place-items:center;font:600 9px var(--sans);letter-spacing:.04em;color:var(--gold);border:1px solid var(--gold-line)}
+.tz-files .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tz-skel{height:12px;border-radius:6px;background:var(--glass-3);margin:10px 0}
+
+/* ---------- момент разблокировки ---------- */
+.dirs .da{position:relative}
+.unlocking .dir .da{animation:pop .7s calc(var(--i,0) * 140ms + .25s) cubic-bezier(.2,.9,.3,1.4) both}
+.unlocking .dir .da::after{content:"";position:absolute;inset:-2px;border-radius:11px;border:1.5px solid var(--gold);opacity:0;animation:ring .9s calc(var(--i,0) * 140ms + .25s) ease-out both}
+.dir .ul{position:absolute;right:6px;top:-2px;width:14px;height:14px;color:var(--gold);opacity:0;pointer-events:none}
+.unlocking .dir .ul{animation:lift 1.1s calc(var(--i,0) * 140ms + .2s) ease-out both}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@keyframes ring{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes lift{0%{opacity:0;transform:translateY(4px)}25%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+
+/* ---------- блик на кнопке ---------- */
+.cta{position:relative;overflow:hidden;isolation:isolate}
+.cta::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:translate3d(-160%,0,0) skewX(-18deg);animation:glint 5s 3.5s ease-in-out infinite;pointer-events:none}
+@keyframes glint{0%{transform:translate3d(-160%,0,0) skewX(-18deg)}20%,100%{transform:translate3d(420%,0,0) skewX(-18deg)}}
+body.has-acc .cta::after{animation:none;opacity:0}
 
 /* ---------- окно оплаты ---------- */
 html:has(dialog.md[open]){overflow:hidden}
@@ -293,7 +336,7 @@ dialog.md[open]{animation:mdIn .28s cubic-bezier(.2,.8,.2,1)}
   .md h2{font-size:22px}
 }
 @media(max-width:440px){body.has-acc .brand>span:last-child,body.has-acc #contactLink{display:none}.ch{display:grid;grid-template-columns:48px 1fr;column-gap:14px;row-gap:10px}.ch .fic{grid-row:span 2}.ch .st{grid-column:2;justify-self:start}}
-@media(prefers-reduced-motion:reduce){.dust,.spk,.jewel,.wait i,.wait span,.dots::after,dialog.md[open],.view.on,.ico.ok path{animation:none}.wait i{opacity:.4}.ico.ok path{stroke-dashoffset:0}.cta,.btn,.toast{transition:none}}
+@media(prefers-reduced-motion:reduce){.cta::after,.unlocking .dir .da,.unlocking .dir .da::after,.unlocking .dir .ul{animation:none}.dust,.spk,.jewel,.wait i,.wait span,.dots::after,dialog.md[open],.view.on,.ico.ok path{animation:none}.wait i{opacity:.4}.ico.ok path{stroke-dashoffset:0}.cta,.btn,.toast{transition:none}}
 </style>
 </head>
 <body>
@@ -331,6 +374,12 @@ dialog.md[open]{animation:mdIn .28s cubic-bezier(.2,.8,.2,1)}
       <p class="note"><span data-i="note">Үлгеріп қалыңыз! Баға кез келген уақытта көтерілуі мүмкін</span></p>
     </div>
   </section>
+
+  <div class="inapp" id="inapp" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+    <div><b data-i="ia_t">Сайтты браузерде ашыңыз</b><span data-i="ia_s">Қосымша ішінде файлдар жүктелмеуі мүмкін. Сілтемені көшіріп, Safari немесе Chrome-ға қойыңыз.</span></div>
+    <button class="cp" type="button" id="iaCopy"><span data-i="ia_b">Көшіру</span></button>
+  </div>
 
   <article class="card" id="mat">
     <div class="ch">
@@ -417,6 +466,18 @@ dialog.md[open]{animation:mdIn .28s cubic-bezier(.2,.8,.2,1)}
     </div>
   </section>
 
+  <!-- тизер папки -->
+  <section class="view" data-v="teaser">
+    <p class="tz-k"><span data-i="tz_k">Папка ішінде</span></p>
+    <h2 id="tzT"></h2>
+    <p class="sub" id="tzS"></p>
+    <div class="tz-pages" id="tzP" aria-hidden="true"></div>
+    <ul class="tz-files" id="tzF"></ul>
+    <div class="stack">
+      <button class="btn b-main" type="button" data-go="pay"><span data-i="tz_btn">Қолжетімділік алу</span> · <span class="js-price">1 000 ₸</span></button>
+    </div>
+  </section>
+
   <!-- отклонено -->
   <section class="view c" data-v="fail">
     <div class="ico no" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></div>
@@ -456,10 +517,11 @@ const lock='<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5
 const dirIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>';
 const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 const arrowIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const unlockIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7.5 10V7.5a4.5 4.5 0 0 1 8.6-1.8"/><rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor" stroke="none"/></svg>';
 const dlIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg>';
 const toast=$('toast'),md=$('md');
 
-let folder={title:'',count:0,size:'',folders:[]},cfg={price:999,oldPrice:0,kaspiPhone:'',kaspiPhoneDisplay:'',hasQr:false,supportContact:''},access=false,link='',expiresAt=null,intent=null;
+let celebrate=false,folder={title:'',count:0,size:'',folders:[]},cfg={price:999,oldPrice:0,kaspiPhone:'',kaspiPhoneDisplay:'',hasQr:false,supportContact:''},access=false,link='',expiresAt=null,intent=null;
 const money=n=>Number(n).toLocaleString('ru-RU').replace(/\s/g,' ')+' ₸';
 
 let tt;const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2600)};
@@ -476,8 +538,10 @@ const store={
 
 
 /* ---------- язык: қазақша / русский ---------- */
+const RU_X={"ia_t":"Откройте сайт в браузере","ia_s":"Внутри приложения файлы могут не скачиваться. Скопируйте ссылку и вставьте её в Safari или Chrome.","ia_b":"Копировать","tz_k": "Внутри папки", "tz_btn": "Получить доступ"};
 const RU={"acc": "✓ Доступ открыт", "badge": "Материалы семинара", "lead": "Нормативные документы, приказы, методики, слайды и книги — полный сборник для педагога-психолога в одном архиве.", "note": "Успейте! Цена может вырасти в любой момент", "perk1": "Перевод через Kaspi", "perk2": "Открывается сразу", "perk3": "Оплата один раз", "m_t1": "Переведите через Kaspi", "m_s1": "Один платёж — и все материалы ваши.", "m_sum": "Сумма перевода", "m_num": "Номер Kaspi", "m_copy": "Копировать", "m_qr": "или отсканируйте QR", "m_sent": "Я перевёл(а)", "m_paid_before": "Я уже оплачивал(а)", "m_t2": "Последний шаг", "m_s2": "Укажите номер Kaspi, с которого был перевод — по нему мы проверим оплату.", "f_name": "Ваше имя", "f_phone": "Ваш номер в Kaspi", "pay_btn": "Я оплатил(а)", "back": "← Назад", "w_note": "Можно закрыть страницу — проверка продолжится, результат увидите при следующем входе.", "close": "Закрыть", "o_sub": "Теперь можно скачать каждую папку отдельно или всё одним архивом.", "o_wifi": "С мобильного интернета удобнее скачивать папки по одной, всё сразу — через Wi-Fi.", "f_t": "Оплата не найдена", "f_again": "Отправить снова", "r_t": "Восстановить доступ", "r_s": "Укажите номер Kaspi, который вводили при оплате — проверим и откроем доступ снова.", "r_btn": "Отправить запрос", "r_back": "← Вернуться к оплате", "how1": "<b>Kaspi</b> → Переводы → Клиенту Kaspi", "how2": "Вставьте номер и переведите <b class=\"js-price\"></b>", "how3": "Вернитесь сюда и нажмите <b>«Я перевёл(а)»</b>", "f_contact": "Если вы оплатили, свяжитесь:", "h1a": "Материалы", "h1b": "Ару Базарбаевны"};
 const D={"kk": {"folders": "{p} папка · {f} файл", "empty": "Әзірге бос", "loading": "Жүктелуде…", "load_fail": "Жүктеу мүмкін болмады. Бетті жаңартып көріңіз.", "open": "✓ Ашық", "closed": "Жабық", "dl_all": "Барлығын жүктеу", "get": "Қолжетімділік алу", "dl": "Жүктеу", "files": "{n} файл", "downloading": "Жүктелуде…", "copied": "Көшірілді ✓", "copy_manual": "Қолмен көшіріңіз", "e_phone_empty": "Телефон нөміріңізді жазыңыз", "e_phone_fmt": "Нөмір +7 (7XX) форматында болуы керек", "e_phone_short": "Нөмір толық емес: +7 (7XX) XXX-XX-XX", "e_name": "Аты-жөніңізді жазыңыз", "e_generic": "Қате шықты. Қайталап көріңіз.", "e_net": "Интернет байланысын тексеріп, қайталап көріңіз.", "e_rate": "Тым көп сұрау. 10 минуттан кейін қайталап көріңіз.", "sending": "Жіберілуде…", "pay_btn": "Төледім", "r_btn": "Сұрау жіберу", "w_order": "Төлем тексерілуде", "w_restore": "Сұрау тексерілуде", "wp_order": "Аударымды Kaspi-ден тексеріп жатырмыз. Әдетте бірнеше минут — расталған соң папка өздігінен ашылады.", "wp_restore": "Төлеміңізді тексеріп жатырмыз. Расталған соң папка осы жерде өздігінен ашылады.", "no_order": "Өтінім №", "no_restore": "Сұрау №", "ok_order": "Төлем расталды!", "ok_restore": "Қолжетімділік қайтарылды!", "to_folders": "Папкаларға өту", "fp_order": "Көрсетілген нөмірден аударым табылмады. Сома мен нөмірді тексеріп, қайталап көріңіз.", "fp_restore": "Бұл нөмір бойынша расталған төлем табылмады.", "fp_expired": "Қолжетімділік мерзімі ({d} күн) аяқталды.", "t_expired": "Мерзімі аяқталды", "term_before": "Қолжетімділік {per} беріледі", "per_month": "1 айға", "per_days": "{d} күнге", "term_after": "Қолжетімділік {date} дейін · {n} күн қалды", "term_until": "Қолжетімділік {date} дейін ашық", "t_ok": "Қолжетімділік ашылды ✓", "t_bad": "Сілтеме жарамсыз немесе ескірген", "t_exp": "Қолжетімділік мерзімі аяқталды", "folder_title": "Семинар материалдары", "contact": "Байланыс", "title": "Ару Базарбаевнаның материалдары"}, "ru": {"folders": "{p} {pw} · {f} {fw}", "empty": "Пока пусто", "loading": "Загрузка…", "load_fail": "Не удалось загрузить. Обновите страницу.", "open": "✓ Открыто", "closed": "Закрыто", "dl_all": "Скачать всё", "get": "Получить доступ", "dl": "Скачать", "files": "{n} {fw}", "downloading": "Загрузка…", "copied": "Скопировано ✓", "copy_manual": "Скопируйте вручную", "e_phone_empty": "Укажите номер телефона", "e_phone_fmt": "Номер должен быть в формате +7 (7XX)", "e_phone_short": "Номер неполный: +7 (7XX) XXX-XX-XX", "e_name": "Укажите ваше имя", "e_generic": "Произошла ошибка. Попробуйте снова.", "e_net": "Проверьте интернет и попробуйте снова.", "e_rate": "Слишком много запросов. Попробуйте через 10 минут.", "sending": "Отправка…", "pay_btn": "Я оплатил(а)", "r_btn": "Отправить запрос", "w_order": "Проверяем оплату", "w_restore": "Проверяем запрос", "wp_order": "Проверяем перевод в Kaspi. Обычно это несколько минут — после подтверждения материалы откроются сами.", "wp_restore": "Проверяем вашу оплату. После подтверждения доступ откроется на этом устройстве автоматически.", "no_order": "Заявка №", "no_restore": "Запрос №", "ok_order": "Оплата подтверждена!", "ok_restore": "Доступ восстановлен!", "to_folders": "Перейти к папкам", "fp_order": "Перевод с указанного номера не найден. Проверьте сумму и номер и попробуйте снова.", "fp_restore": "Подтверждённая оплата по этому номеру не найдена.", "fp_expired": "Срок доступа ({d} дн.) истёк.", "t_expired": "Срок истёк", "term_before": "Доступ открывается {per}", "per_month": "на 1 месяц", "per_days": "на {d} дн.", "term_after": "Доступ до {date} · осталось {n} {nw}", "term_until": "Доступ открыт до {date}", "t_ok": "Доступ открыт ✓", "t_bad": "Ссылка недействительна или устарела", "t_exp": "Срок доступа истёк", "folder_title": "Материалы семинара", "contact": "Связаться", "title": "Материалы Ару Базарбаевны"}};
+Object.assign(RU,RU_X);D.kk.tz_more='+ тағы {n} файл';D.ru.tz_more='и ещё {n} {fw}';
 const KK={};for(const el of document.querySelectorAll('[data-i]'))KK[el.dataset.i]=el.innerHTML;
 let lang=document.documentElement.lang==='ru'?'ru':'kk';
 const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
@@ -528,12 +592,34 @@ function render(){
   $('offer').hidden=access;
   // 7 папок: до оплаты — с замком (открывают оплату), после — каждая скачивается своим ZIP
   $('dirs').innerHTML=folder.folders.filter(g=>g.name).map((g,k)=>access
-    ?`<li style="--i:${k}"><a class="dir open" href="/api/download/folder/${esc(g.id)}"><span class="di">${dirIco}</span><span class="dn"><b>${esc(g.name)}</b><small>${t('files',{n:g.count})} · ${esc(g.size)}</small></span><span class="da">${dlIco}${t('dl')}</span></a></li>`
-    :`<li style="--i:${k}"><button class="dir" type="button"><span class="di">${dirIco}</span><span class="dn"><b>${esc(g.name)}</b><small>${t('files',{n:g.count})}</small></span><span class="da">${lock}${t('closed')}</span></button></li>`).join('');
+    ?`<li style="--i:${k}"><a class="dir open" data-g="${esc(g.id)}" href="/api/download/folder/${esc(g.id)}"><span class="di">${dirIco}</span><span class="dn"><b>${esc(g.name)}</b><small>${t('files',{n:g.count})} · ${esc(g.size)}</small></span><span class="da"><i class="ul">${unlockIco}</i>${dlIco}${t('dl')}</span></a></li>`
+    :`<li style="--i:${k}"><button class="dir" type="button" data-g="${esc(g.id)}"><span class="di">${dirIco}</span><span class="dn"><b>${esc(g.name)}</b><small>${t('files',{n:g.count})}</small></span><span class="da">${lock}${t('closed')}</span></button></li>`).join('');
 }
 async function loadFolder(){const m=await api('/api/materials');if(m.ok)folder=m.data;return m.ok}
 $('bDl').addEventListener('click',e=>{if(!access){e.preventDefault();openPay({act:'download'});return}say(t('downloading'))});
-$('dirs').addEventListener('click',e=>{const d=e.target.closest('.dir');if(!d)return;if(!access){openPay({act:'download'});return}say(t('downloading'))});
+$('dirs').addEventListener('click',e=>{const d=e.target.closest('.dir');if(!d)return;if(!access){openTeaser(d.dataset.g);return}say(t('downloading'))});
+const tzCache={};
+async function openTeaser(id){
+  intent={act:'download'};
+  const g=folder.folders.find(x=>x.id===id);
+  $('tzT').textContent=g?g.name:'';$('tzS').textContent=g?t('files',{n:g.count}):'';
+  $('tzP').innerHTML=[0,1,2].map(i=>`<div class="tz-pg ph" style="--r:${(i-1)*7}deg;--y:${i===1?'-8px':'0'}"></div>`).join('');
+  $('tzF').innerHTML='<li><div class="tz-skel" style="width:70%"></div></li><li><div class="tz-skel" style="width:55%"></div></li>';
+  show('teaser');
+  try{
+    const d=tzCache[id]||(tzCache[id]=(await api('/api/teaser/'+encodeURIComponent(id))).data);
+    if(!d||!d.files)return;
+    const pv=d.previews||[];
+    const n=Math.max(pv.length,2),start=pv.length===1?1:0;
+    $('tzP').innerHTML=Array.from({length:Math.min(3,Math.max(n,3))},(_,i)=>{const p=pv[i];const r=(i-1)*7;
+      return p?`<div class="tz-pg" style="--r:${r}deg;--y:${i===1?'-8px':'0'}"><img src="${esc(p.url)}" alt="" loading="lazy" decoding="async"><span class="tzl">${lock}</span></div>`
+              :`<div class="tz-pg ph" style="--r:${r}deg;--y:${i===1?'-8px':'0'}"><span class="tzl">${lock}</span></div>`}).join('');
+    const MAX=7,list=d.files.slice(0,MAX);
+    $('tzF').innerHTML=list.map(f=>`<li><span class="ex">${esc(f.ext.toUpperCase().slice(0,4))}</span><span class="nm">${esc(nice(f.name))}</span></li>`).join('')+
+      (d.files.length>MAX?`<li class="more">${t('tz_more',{n:d.files.length-MAX})}</li>`:'');
+  }catch{}
+}
+function nice(n){let x=n.replace(/\.[^.]{1,5}$/,'');if(!/\s/.test(x))x=x.replace(/[-_]+/g,' ');return x.replace(/\s+/g,' ').trim()||n}
 async function setAccess(v,l){
   const was=access;access=!!v;if(l)link=l;
   document.body.classList.toggle('has-acc',access);
@@ -554,6 +640,19 @@ function show(v){
   md.scrollTop=0;
 }
 $('mdX').addEventListener('click',()=>md.close());
+md.addEventListener('close',()=>{if(celebrate){celebrate=false;setTimeout(unlockShow,150)}});
+// замки на папках открываются по очереди с золотой вспышкой, кнопку осыпает золотой пылью
+function unlockShow(){
+  const dirs=$('dirs');
+  $('mat').scrollIntoView({behavior:'smooth',block:'center'});
+  setTimeout(()=>{
+    dirs.classList.remove('unlocking');void dirs.offsetWidth;dirs.classList.add('unlocking');
+    setTimeout(()=>dirs.classList.remove('unlocking'),2600);
+    const n=dirs.children.length;
+    for(let i=0;i<n;i++)setTimeout(()=>window.__burst&&window.__burst(dirs.children[i].querySelector('.da'),14),250+i*140);
+    setTimeout(()=>{const b=$('bDl');b.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>window.__burst&&window.__burst(b,70),450)},300+n*140);
+  },450);
+}
 md.addEventListener('click',e=>{
   if(e.target===md){md.close();return}
   const go=e.target.closest('[data-go]');
@@ -693,6 +792,7 @@ async function poll(){
       const me=await api('/api/me');
       expiresAt=r.data.expiresAt||me.data.expiresAt||null;
       await setAccess(me.data.access||true,r.data.link||me.data.link);
+      celebrate=true;
       showOk(p);
     }else if(r.data.status==='expired'){
       store.del('sa_pending');stopPoll();showFail({...p,expired:true});
@@ -728,6 +828,12 @@ function showFail(p){
   show('fail');
 }
 
+/* ---------- встроенный браузер приложения? ---------- */
+if(/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Line\/|; wv\)/i.test(navigator.userAgent)){
+  $('inapp').hidden=false;
+  $('iaCopy').addEventListener('click',e=>copy(location.origin+'/',e.currentTarget));
+}
+
 /* ---------- заставка → распад текста на точки → вступление ---------- */
 (function(){
   const root=document.documentElement,el=$('intro');
@@ -740,6 +846,11 @@ function showFail(p){
       else walk(c)}};
     walk(p);
   }
+  // пока идёт интро — страница не прокручивается
+  scrollTo(0,0);
+  const block=e=>{if(root.classList.contains('intro-on'))e.preventDefault()};
+  addEventListener('touchmove',block,{passive:false});addEventListener('wheel',block,{passive:false});
+  addEventListener('keydown',e=>{if(root.classList.contains('intro-on')&&[' ','PageDown','PageUp','ArrowDown','ArrowUp','Home','End'].includes(e.key))e.preventDefault()});
   let done=false;
   const startPage=()=>{root.classList.remove('intro-on');root.classList.add('enter');setTimeout(()=>root.classList.remove('enter'),3600)};
   const finish=()=>{
@@ -892,7 +1003,7 @@ function showFail(p){
   window.__fxTheme=theme;
   function mk(anyY){
     const z=Math.random()**1.6;
-    return{x:Math.random()*w,y:anyY?Math.random()*h:h+20+Math.random()*40,
+    return{x:Math.random()*w,y:anyY?Math.random()*h:h+20+Math.random()*40,ox:0,oy:0,
       r:.7+z*2.3,vy:-(3+z*13),                 // px/сек
       sw:2+Math.random()*6,sp:Math.random()*6.283,ss:.4+Math.random()*.8,
       a:.28+z*.6,tw:Math.random()*6.283,ts:.4+Math.random()*.9,
@@ -907,8 +1018,12 @@ function showFail(p){
     draw();
   }
   function step(dt){
+    const P=window.__ptr,act=P&&performance.now()-P.t<1200;
     for(const p of ps){
       p.y+=p.vy*dt;p.sp+=p.ss*dt;p.tw+=p.ts*dt;
+      if(act){const dx=p.x+p.ox-P.x,dy=p.y+p.oy-P.y,d2=dx*dx+dy*dy;
+        if(d2<12100&&d2>1){const d=Math.sqrt(d2),f=(1-d/110)*170*dt;p.ox+=dx/d*f;p.oy+=dy/d*f}}
+      const k=Math.max(0,1-2.2*dt);p.ox*=k;p.oy*=k;
       if(p.y<-30)Object.assign(p,mk(false));
     }
   }
@@ -916,10 +1031,10 @@ function showFail(p){
     if(!dot||!w)return;
     x.clearRect(0,0,w,h);
     for(const p of ps){
-      const px=p.x+Math.sin(p.sp)*p.sw,al=Math.min(1,p.a*boost*(.55+.45*Math.sin(p.tw))),R=p.r*4;
-      x.globalAlpha=al;x.drawImage(dot,px-R,p.y-R,R*2,R*2);
+      const px=p.x+p.ox+Math.sin(p.sp)*p.sw,py=p.y+p.oy,al=Math.min(1,p.a*boost*(.55+.45*Math.sin(p.tw))),R=p.r*4;
+      x.globalAlpha=al;x.drawImage(dot,px-R,py-R,R*2,R*2);
       if(p.jewel){const L=p.r*7;x.globalAlpha=al*.7;x.strokeStyle=`rgba(${rgb},1)`;x.lineWidth=.6;
-        x.beginPath();x.moveTo(px-L,p.y);x.lineTo(px+L,p.y);x.moveTo(px,p.y-L*1.5);x.lineTo(px,p.y+L*1.5);x.stroke()}
+        x.beginPath();x.moveTo(px-L,py);x.lineTo(px+L,py);x.moveTo(px,py-L*1.5);x.lineTo(px,py+L*1.5);x.stroke()}
     }
     x.globalAlpha=1;
   }
@@ -935,8 +1050,60 @@ function showFail(p){
   }
   const run=()=>{if(!still&&!raf&&!document.hidden){last=0;raf=requestAnimationFrame(frame)}};
   addEventListener('scroll',()=>{scrolling=true;clearTimeout(st);st=setTimeout(()=>{scrolling=false;last=0},160)},{passive:true});
-  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(size,150)});
+  let rt;
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0}else run()});
+
+  /* ---- золотая пыль поверх страницы: след от пальца/курсора и «взрывы» (разблокировка) ----
+     рисуется только пока есть живые частицы; число частиц ограничено */
+  const tc=document.createElement('canvas');
+  tc.style.cssText='position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:30;pointer-events:none';
+  document.body.appendChild(tc);
+  const tx=tc.getContext('2d');
+  let tw=0,th=0,dots=[],traf=0,tlast=0;
+  const CAP=low?60:150;
+  function tsize(){const nw=innerWidth,nh=Math.max(innerHeight,tc.clientHeight||0);if(nw===tw&&nh<=th)return;tw=nw;th=nh;const d=Math.min(devicePixelRatio||1,low?1:1.5);tc.width=Math.round(tw*d);tc.height=Math.round(th*d);tx.setTransform(d,0,0,d,0,0)}
+  function spawn(px,py,vx,vy,life,sz){
+    if(still)return;
+    if(dots.length>=CAP)dots.shift();
+    dots.push({x:px,y:py,vx,vy,life,age:0,s:sz});
+    if(!traf){tlast=0;traf=requestAnimationFrame(ttick)}
+  }
+  function ttick(now){
+    const dt=tlast?Math.min(.05,(now-tlast)/1000):.016;tlast=now;
+    tx.clearRect(0,0,tw,th);
+    for(let i=dots.length-1;i>=0;i--){
+      const d=dots[i];d.age+=dt;if(d.age>=d.life){dots.splice(i,1);continue}
+      d.vy-=14*dt;d.vx*=1-1.4*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;   // мягко всплывает вверх
+      const f=d.age/d.life,al=(1-f)*(f<.12?f/.12:1),R=d.s*(1-f*.45)*4;
+      tx.globalAlpha=Math.min(1,al*boost);tx.drawImage(dot,d.x-R,d.y-R,R*2,R*2);
+    }
+    tx.globalAlpha=1;
+    traf=dots.length?requestAnimationFrame(ttick):0;
+    if(!dots.length)tx.clearRect(0,0,tw,th);
+  }
+  let lastSpawn=0;
+  addEventListener('pointermove',e=>{
+    window.__ptr={x:e.clientX,y:e.clientY,t:performance.now()};
+    const now=performance.now();if(now-lastSpawn<(low?45:24))return;lastSpawn=now;
+    spawn(e.clientX+(Math.random()-.5)*8,e.clientY+(Math.random()-.5)*8,(Math.random()-.5)*36,-(8+Math.random()*26),.6+Math.random()*.5,.55+Math.random()*.8);
+  },{passive:true});
+  addEventListener('pointerdown',e=>{
+    window.__ptr={x:e.clientX,y:e.clientY,t:performance.now()};
+    const n=low?5:9;
+    for(let i=0;i<n;i++){const a=Math.random()*6.283,v=30+Math.random()*60;spawn(e.clientX,e.clientY,Math.cos(a)*v,Math.sin(a)*v-20,.6+Math.random()*.5,.5+Math.random()*.8)}
+  },{passive:true});
+  // «взрыв» золотой пыли из элемента
+  window.__burst=(el,n)=>{
+    if(!el)return;const r=el.getBoundingClientRect();if(!r.width)return;
+    const cx=r.left+r.width/2,cy=r.top+r.height/2;n=Math.round(n*(low?.55:1));
+    for(let i=0;i<n;i++){
+      const px=r.left+Math.random()*r.width,py=r.top+Math.random()*r.height;
+      spawn(px,py,(px-cx)/Math.max(1,r.width/2)*(60+Math.random()*80)+(Math.random()-.5)*40,-(50+Math.random()*130),.9+Math.random()*.8,.6+Math.random()*1.1);
+    }
+  };
+  addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{size();tsize()},150)});
+  tsize();
+
   theme();size();run();
 })();
 </script>

@@ -16,6 +16,21 @@ function createTelegram({ config, db, botOptions, log = console }) {
   const dayKey = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
   const statusLabel = { pending: '⏳ күтуде', paid: '✅ расталды', rejected: '❌ бас тартылды' };
 
+  // ---------- ежедневная сводка ----------
+  function summaryText() {
+    const paid = db.paidOrders();
+    const today = dayKey(new Date());
+    const t = paid.filter((o) => o.confirmed_at && dayKey(new Date(o.confirmed_at)) === today);
+    const sum = (arr) => arr.reduce((n, o) => n + o.amount, 0);
+    const pend = db.pendingCount();
+    return [
+      `<b>🌙 Бүгін: ${t.length} төлем · ${money(sum(t))}</b>`,
+      '',
+      `Барлығы: ${paid.length} төлем · ${money(sum(paid))}`,
+      pend ? `⏳ Күтуде: ${pend} — /pending` : 'Күтуде өтінім жоқ ✨',
+    ].join('\n');
+  }
+
   // ---------- тексты сообщений ----------
   function orderText(o) {
     const lines = [
@@ -48,6 +63,8 @@ function createTelegram({ config, db, botOptions, log = console }) {
       paid
         ? `✅ Бұл нөмірмен расталған төлем бар: #${paid.id}, ${esc(paid.name)}, ${fmtTime(paid.confirmed_at)}`
         : '⚠️ Бұл нөмір бойынша расталған төлем табылмады. Kaspi-ден тексеріңіз.',
+      '',
+      '🛡 Нөмір иесінің өзі жазып тұрғанына көз жеткізіңіз (мысалы, WhatsApp арқылы сұраңыз) — нөмірді басқа біреу енгізуі мүмкін.',
     ];
     if (r.status === 'approved') lines.push('', `<b>Қолжетімділік қайтарылды ✅ (${fmtTime(r.resolved_at)})</b>`);
     if (r.status === 'rejected') lines.push('', `<b>Бас тартылды ❌ (${fmtTime(r.resolved_at)})</b>`);
@@ -63,6 +80,8 @@ function createTelegram({ config, db, botOptions, log = console }) {
       notifyOrder: async (o) => log.info?.(`[telegram:off] заявка #${o.id}: ${o.name}, ${o.phone}, ${o.amount} ₸`),
       notifyRestore: async (r) => log.info?.(`[telegram:off] восстановление #${r.id}: ${r.phone}`),
       flushUnnotified: async () => 0,
+      summaryText: () => '',
+      maybeSendSummary: async () => false,
       start: () => {},
       stop: async () => {},
       orderText,
@@ -96,7 +115,7 @@ function createTelegram({ config, db, botOptions, log = console }) {
         `Сіздің chat id: <code>${ctx.chat.id}</code>`,
         '',
         isAdmin(ctx)
-          ? '✅ Сіз әкімшісіз. Командалар: /pending, /orders, /stats, /reset'
+          ? '✅ Сіз әкімшісіз. Командалар: /pending, /orders, /stats, /summary, /reset'
           : 'Осы санды Railway-де ADMIN_CHAT_ID айнымалысына жазыңыз.',
       ].join('\n'),
       html
@@ -130,6 +149,8 @@ function createTelegram({ config, db, botOptions, log = console }) {
       for (const o of rows) await ctx.reply(orderText(o), { ...html, reply_markup: orderKeyboard(o) });
     })
   );
+
+  bot.command('summary', adminOnly((ctx) => ctx.reply(summaryText(), html)));
 
   bot.command(
     'stats',
@@ -233,6 +254,7 @@ function createTelegram({ config, db, botOptions, log = console }) {
             { command: 'pending', description: 'Расталмаған өтінімдер' },
             { command: 'orders', description: 'Соңғы 10 өтінім' },
             { command: 'stats', description: 'Статистика' },
+            { command: 'summary', description: 'Бүгінгі қорытынды' },
             { command: 'reset', description: 'Барлық өтінімдерді өшіру (тесттен кейін)' },
             { command: 'start', description: 'Chat id көрсету' },
           ])
@@ -253,16 +275,32 @@ function createTelegram({ config, db, botOptions, log = console }) {
     }
   }
 
+  // раз в минуту проверяем время; сводку шлём один раз в день (отметка в базе — без дублей после перезапуска)
+  const hhmm = () => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+  async function maybeSendSummary() {
+    if (!config.summaryTime || !config.adminChatId) return false;
+    const today = dayKey(new Date());
+    if (hhmm() < config.summaryTime || db.getMeta('summary_sent') === today) return false;
+    db.setMeta('summary_sent', today);
+    return sendToAdmin(summaryText());
+  }
+  let summaryTimer = null;
+
   return {
     bot,
+    summaryText,
+    maybeSendSummary,
     notifyOrder,
     notifyRestore,
     flushUnnotified,
     start: () => {
       start();
+      summaryTimer = setInterval(() => maybeSendSummary().catch(() => {}), 60000);
+      summaryTimer.unref?.();
     },
     stop: async () => {
       stopped = true;
+      clearInterval(summaryTimer);
       if (bot.isRunning()) await bot.stop();
     },
     orderText,

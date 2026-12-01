@@ -44,19 +44,21 @@ function openDb(dataDir) {
     CREATE INDEX IF NOT EXISTS restores_phone_status ON restores(phone, status);
     CREATE INDEX IF NOT EXISTS restores_token ON restores(token);
   `);
+  db.exec('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)');
   // миграция: отметка, что админ получил уведомление (для досылки после сбоя)
   for (const t of ['orders', 'restores']) {
     const cols = db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
     if (!cols.includes('notified_at')) db.exec(`ALTER TABLE ${t} ADD COLUMN notified_at TEXT`);
+    if (!cols.includes('client')) db.exec(`ALTER TABLE ${t} ADD COLUMN client TEXT`); // браузер, создавший заявку
   }
 
   const q = {
     orderById: db.prepare('SELECT * FROM orders WHERE id = ?'),
     orderByPublic: db.prepare('SELECT * FROM orders WHERE public_id = ?'),
-    pendingByPhone: db.prepare("SELECT * FROM orders WHERE phone = ? AND status = 'pending' ORDER BY id DESC LIMIT 1"),
+    pendingByPhoneClient: db.prepare("SELECT * FROM orders WHERE phone = ? AND client = ? AND status = 'pending' ORDER BY id DESC LIMIT 1"),
     paidByPhone: db.prepare("SELECT * FROM orders WHERE phone = ? AND status = 'paid' ORDER BY id DESC LIMIT 1"),
-    insertOrder: db.prepare(`INSERT INTO orders (public_id, name, phone, amount, created_at, ip)
-                             VALUES (@public_id, @name, @phone, @amount, @created_at, @ip)`),
+    insertOrder: db.prepare(`INSERT INTO orders (public_id, name, phone, amount, created_at, ip, client)
+                             VALUES (@public_id, @name, @phone, @amount, @created_at, @ip, @client)`),
     confirm: db.prepare("UPDATE orders SET status = 'paid', token = ?, confirmed_at = ? WHERE id = ? AND status = 'pending'"),
     reject: db.prepare("UPDATE orders SET status = 'rejected', rejected_at = ? WHERE id = ? AND status = 'pending'"),
     recent: db.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT ?'),
@@ -66,8 +68,8 @@ function openDb(dataDir) {
 
     restoreById: db.prepare('SELECT * FROM restores WHERE id = ?'),
     restoreByPublic: db.prepare('SELECT * FROM restores WHERE public_id = ?'),
-    pendingRestoreByPhone: db.prepare("SELECT * FROM restores WHERE phone = ? AND status = 'pending' ORDER BY id DESC LIMIT 1"),
-    insertRestore: db.prepare('INSERT INTO restores (public_id, phone, created_at) VALUES (?, ?, ?)'),
+    pendingRestoreByPhone: db.prepare("SELECT * FROM restores WHERE phone = ? AND client = ? AND status = 'pending' ORDER BY id DESC LIMIT 1"),
+    insertRestore: db.prepare('INSERT INTO restores (public_id, phone, created_at, client) VALUES (?, ?, ?, ?)'),
     approveRestore: db.prepare("UPDATE restores SET status = 'approved', token = ?, order_id = ?, resolved_at = ? WHERE id = ? AND status = 'pending'"),
     rejectRestore: db.prepare("UPDATE restores SET status = 'rejected', resolved_at = ? WHERE id = ? AND status = 'pending'"),
 
@@ -93,10 +95,11 @@ function openDb(dataDir) {
     findPaidByPhone: (phone) => q.paidByPhone.get(phone),
 
     /** Создаёт заявку или возвращает уже существующую pending по этому телефону. */
-    createOrder: db.transaction(({ name, phone, amount, ip }) => {
-      const existing = q.pendingByPhone.get(phone);
+    /** Повторное «Төледім» из того же браузера возвращает ту же заявку; чужой браузер получает новую. */
+    createOrder: db.transaction(({ name, phone, amount, ip, client }) => {
+      const existing = client ? q.pendingByPhoneClient.get(phone, client) : null;
       if (existing) return { order: existing, created: false };
-      const info = q.insertOrder.run({ public_id: newPublicId(), name, phone, amount, created_at: now(), ip: ip || null });
+      const info = q.insertOrder.run({ public_id: newPublicId(), name, phone, amount, created_at: now(), ip: ip || null, client: client || null });
       return { order: q.orderById.get(info.lastInsertRowid), created: true };
     }),
 
@@ -117,10 +120,10 @@ function openDb(dataDir) {
 
     getRestore: (id) => q.restoreById.get(id),
     getRestoreByPublicId: (pid) => q.restoreByPublic.get(pid),
-    createRestore: db.transaction((phone) => {
-      const existing = q.pendingRestoreByPhone.get(phone);
+    createRestore: db.transaction((phone, client) => {
+      const existing = client ? q.pendingRestoreByPhone.get(phone, client) : null;
       if (existing) return { restore: existing, created: false };
-      const info = q.insertRestore.run(newPublicId(), phone, now());
+      const info = q.insertRestore.run(newPublicId(), phone, now(), client || null);
       return { restore: q.restoreById.get(info.lastInsertRowid), created: true };
     }),
     /** Восстановление: если есть оплаченная заявка с этим телефоном — выдаём её токен, иначе новый. */
@@ -141,6 +144,9 @@ function openDb(dataDir) {
     markRestoreNotified: (id) => q.markRestoreNotified.run(now(), id),
     unnotifiedOrders: () => q.unnotifiedOrders.all(),
     unnotifiedRestores: () => q.unnotifiedRestores.all(),
+
+    getMeta: (k) => db.prepare('SELECT value FROM meta WHERE key = ?').get(k)?.value ?? null,
+    setMeta: (k, v) => db.prepare('INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(k, String(v)),
 
     /** Полный сброс: все заявки и восстановления удаляются, токены доступа перестают действовать, нумерация с 1. */
     resetAll: db.transaction(() => {

@@ -194,6 +194,10 @@ async function step(name, fn) {
       assert.equal(d.orderId, order.orderId);
       assert.equal(d.existing, true);
       assert.equal(calls.filter((c) => c.method === 'sendMessage').length, n);
+      // чужой браузер с тем же номером НЕ получает чужую заявку (иначе доступ можно было бы «подцепить»)
+      const stranger = await (await client().req('/api/orders', { method: 'POST', json: { name: 'Чужой', phone: '+77011234567' } })).json();
+      assert.notEqual(stranger.orderId, order.orderId);
+      db.rejectOrder(stranger.orderNo);
     });
 
     await step('статус pending, cookie не выдаётся', async () => {
@@ -238,8 +242,9 @@ async function step(name, fn) {
       assert.match(sc, /SameSite=Lax/i);
       assert.match(sc, /Max-Age=25919\d\d|Max-Age=2592000/); // 30 дней
       assert.match(user.jar[COOKIE], /^[a-f0-9]{64}$/);
-      assert.equal(d.link, `${base}/access/${user.jar[COOKIE]}`);
-      link = d.link;
+      assert.equal(d.link, undefined, 'токен не должен попадать в JSON');
+      assert.ok(!JSON.stringify(await (await user.req('/api/me')).json()).includes(user.jar[COOKIE]));
+      link = `${base}/access/${user.jar[COOKIE]}`;
       const me = await (await user.req('/api/me')).json();
       assert.equal(me.access, true);
     });
@@ -450,6 +455,40 @@ async function step(name, fn) {
       } finally {
         s4.close();
       }
+    });
+
+    await step('тизер папки: названия файлов и превью видны без оплаты, пути — только по шаблону', async () => {
+      const m = await (await anon.req('/api/materials')).json();
+      const sub = m.folders.find((g) => g.name === SUB);
+      fs.mkdirSync(path.join(matDir, '.previews'), { recursive: true });
+      fs.writeFileSync(path.join(matDir, '.previews', `${sub.id}-1.jpg`), Buffer.from([0xff, 0xd8, 0xff, 0xd9]));
+      fs.writeFileSync(path.join(matDir, '.previews', 'index.json'), JSON.stringify({ [sub.id]: [{ img: `${sub.id}-1.jpg`, kind: 'pdf' }] }));
+      const t = await (await anon.req(`/api/teaser/${sub.id}`)).json();
+      assert.equal(t.name, SUB);
+      assert.equal(t.count, 4);
+      assert.deepEqual(t.files.map((f) => f.name).sort(), ['evil.html', 'kiberbulling.pdf', 'trening.pdf', 'zhadnama.pdf']);
+      assert.ok(!('id' in t.files[0]), 'id файлов в тизере не выдаём');
+      assert.equal(t.previews.length, 1);
+      const img = await anon.req(t.previews[0].url);
+      assert.equal(img.status, 200);
+      assert.match(img.headers.get('content-type'), /image\/jpeg/);
+      for (const bad of ['/api/preview/index.json', '/api/preview/..%2F..%2F.env', `/api/preview/${sub.id}-1.png`, '/api/teaser/root', '/api/teaser/0123456789ab'])
+        assert.equal((await anon.req(bad)).status, 404, bad);
+      // скрытая папка .previews не попадает в материалы
+      assert.equal((await (await anon.req('/api/materials')).json()).count, 6);
+    });
+
+    await step('ежедневная сводка в Telegram: один раз в день, без дублей', async () => {
+      const tg2 = createTelegram({ config: { ...config, summaryTime: '00:00' }, db, botOptions: { botInfo: { id: 1, is_bot: true, first_name: 'T', username: 't_bot', can_join_groups: false, can_read_all_group_messages: false, supports_inline_queries: false } }, log: { info() {}, warn() {}, error: console.error } });
+      const sent = [];
+      tg2.bot.api.config.use(async (prev, method, payload) => { sent.push(payload); return { ok: true, result: { message_id: 1, date: 0, chat: { id: 1, type: 'private' } } }; });
+      db.setMeta('summary_sent', '');
+      assert.equal(await tg2.maybeSendSummary(), true);
+      assert.match(sent[0].text, /Бүгін: \d+ төлем · [\d ]+ ₸/);
+      assert.equal(await tg2.maybeSendSummary(), false);
+      assert.equal(sent.length, 1);
+      await command(ADMIN, '/summary');
+      assert.match(lastCall('sendMessage').payload.text, /Бүгін:/);
     });
 
     await step('/reset: чужому — «Рұқсат жоқ»; админ подтверждает → всё стёрто, доступ по старому токену закрыт', async () => {

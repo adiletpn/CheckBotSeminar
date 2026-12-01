@@ -38,8 +38,16 @@ function createApp({ config, db, telegram, materials, log = console }) {
   const tokenFrom = (req) => req.cookies?.[COOKIE];
   const info = (token) => db.tokenInfo(token, config.accessDays);
   const hasAccess = (req) => info(tokenFrom(req)).valid;
-  const baseUrl = (req) => config.siteUrl || `${req.protocol}://${req.get('host')}`;
-  const accessLink = (req, token) => `${baseUrl(req)}/access/${token}`;
+  // id браузера (случайный, httpOnly) — чтобы повторная заявка возвращалась только тому, кто её создал
+  const CLIENT = 'sa_cid';
+  const clientId = (req, res) => {
+    let c = req.cookies?.[CLIENT];
+    if (typeof c !== 'string' || !/^[a-f0-9]{32}$/.test(c)) {
+      c = crypto.randomBytes(16).toString('hex');
+      res.cookie(CLIENT, c, { httpOnly: true, secure: req.secure, sameSite: 'lax', maxAge: 365 * 86400000, path: '/' });
+    }
+    return c;
+  };
   // cookie живёт до конца срока доступа (или год, если срок не ограничен)
   const setAccessCookie = (req, res, token) => {
     const i = info(token);
@@ -93,10 +101,41 @@ function createApp({ config, db, telegram, materials, log = console }) {
     });
   });
 
+  // ---------- тизер папки (виден всем): названия файлов + маленькие превью первых страниц ----------
+  const previewsDir = () => path.join(config.materialsDir, '.previews');
+  function previewIndex() {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(previewsDir(), 'index.json'), 'utf8'));
+    } catch {
+      return {};
+    }
+  }
+  app.get('/api/teaser/:folderId', (req, res) => {
+    const id = String(req.params.folderId);
+    const g = /^[a-f0-9]{12}$/.test(id) ? materials.getFolder(id) : null;
+    if (!g || !g.name) return bad(res, 'not_found', 'Папка табылмады', 404);
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json({
+      id: g.id,
+      name: g.name,
+      count: g.count,
+      files: g.files.map((f) => ({ name: f.name, ext: f.ext })),
+      previews: (previewIndex()[g.id] || []).map((p) => ({ url: `/api/preview/${p.img}`, kind: p.kind })),
+    });
+  });
+  app.get('/api/preview/:img', (req, res) => {
+    const img = String(req.params.img);
+    if (!/^[a-f0-9]{12}-[1-9]\.jpg$/.test(img)) return res.status(404).end();
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.sendFile(path.join(previewsDir(), img), { dotfiles: 'allow' }, (err) => {
+      if (err && !res.headersSent) res.status(404).end();
+    });
+  });
+
   app.get('/api/me', noStore, (req, res) => {
     const token = tokenFrom(req);
     const i = info(token);
-    if (i.valid) return res.json({ access: true, link: accessLink(req, token), expiresAt: i.expiresAt });
+    if (i.valid) return res.json({ access: true, expiresAt: i.expiresAt }); // сам токен в JS не отдаём — он только в httpOnly cookie
     res.json({ access: false, expired: !!i.expired, expiresAt: i.expiresAt || null });
   });
 
@@ -107,7 +146,7 @@ function createApp({ config, db, telegram, materials, log = console }) {
     if (name.length < 2 || name.length > 80) return bad(res, 'bad_name', 'Аты-жөніңізді жазыңыз');
     if (!phone) return bad(res, 'bad_phone', 'Телефон нөмірі қате. Үлгі: +7 (7XX) XXX-XX-XX');
 
-    const { order, created } = db.createOrder({ name, phone, amount: config.price, ip: req.ip });
+    const { order, created } = db.createOrder({ name, phone, amount: config.price, ip: req.ip, client: clientId(req, res) });
     if (created) await telegram.notifyOrder(order);
     res.status(created ? 201 : 200).json({ ok: true, orderId: order.public_id, orderNo: order.id, status: order.status, existing: !created });
   });
@@ -121,7 +160,6 @@ function createApp({ config, db, telegram, materials, log = console }) {
       if (!i.valid) out.status = 'expired';
       else {
         setAccessCookie(req, res, order.token);
-        out.link = accessLink(req, order.token);
         out.expiresAt = i.expiresAt;
       }
     }
@@ -132,7 +170,7 @@ function createApp({ config, db, telegram, materials, log = console }) {
   app.post('/api/restore', noStore, limiter(), async (req, res) => {
     const phone = normalizePhone(req.body?.phone);
     if (!phone) return bad(res, 'bad_phone', 'Телефон нөмірі қате. Үлгі: +7 (7XX) XXX-XX-XX');
-    const { restore, created } = db.createRestore(phone);
+    const { restore, created } = db.createRestore(phone, clientId(req, res));
     if (created) await telegram.notifyRestore(restore);
     res.status(created ? 201 : 200).json({ ok: true, restoreId: restore.public_id, requestNo: restore.id, status: restore.status });
   });
@@ -148,7 +186,6 @@ function createApp({ config, db, telegram, materials, log = console }) {
       if (!i.valid) out.status = 'expired';
       else {
         setAccessCookie(req, res, r.token);
-        out.link = accessLink(req, r.token);
         out.expiresAt = i.expiresAt;
       }
     }
@@ -266,6 +303,7 @@ function createApp({ config, db, telegram, materials, log = console }) {
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
     if (err.type === 'entity.parse.failed') return bad(res, 'bad_json', 'Bad JSON');
+    if (err.type === 'entity.too.large') return bad(res, 'too_large', 'Too large', 413);
     log.error('[http]', err);
     res.status(500).json({ ok: false, code: 'server_error', error: 'Сервер қатесі' });
   });
