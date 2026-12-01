@@ -14,7 +14,6 @@ const { createMaterials } = require('./materials');
 const COOKIE = 'sa_access';
 // в браузере открываем только безопасные типы; остальное (html, svg, …) — только скачиванием
 const VIEWABLE = new Set(['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp']);
-const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
 function humanSize(bytes) {
   if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} МБ`;
@@ -37,11 +36,16 @@ function createApp({ config, db, telegram, materials, log = console }) {
 
   // ---------- helpers ----------
   const tokenFrom = (req) => req.cookies?.[COOKIE];
-  const hasAccess = (req) => db.isTokenValid(tokenFrom(req));
+  const info = (token) => db.tokenInfo(token, config.accessDays);
+  const hasAccess = (req) => info(tokenFrom(req)).valid;
   const baseUrl = (req) => config.siteUrl || `${req.protocol}://${req.get('host')}`;
   const accessLink = (req, token) => `${baseUrl(req)}/access/${token}`;
-  const setAccessCookie = (req, res, token) =>
-    res.cookie(COOKIE, token, { httpOnly: true, secure: req.secure, sameSite: 'lax', maxAge: YEAR_MS, path: '/' });
+  // cookie живёт до конца срока доступа (или год, если срок не ограничен)
+  const setAccessCookie = (req, res, token) => {
+    const i = info(token);
+    const maxAge = i.expiresAt ? Math.max(0, new Date(i.expiresAt).getTime() - Date.now()) : 365 * 86400000;
+    res.cookie(COOKIE, token, { httpOnly: true, secure: req.secure, sameSite: 'lax', maxAge, path: '/' });
+  };
   const noStore = (req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
@@ -61,6 +65,7 @@ function createApp({ config, db, telegram, materials, log = console }) {
   app.get('/api/config', noStore, (req, res) => {
     res.json({
       price: config.price,
+      accessDays: config.accessDays,
       oldPrice: config.oldPrice > config.price ? config.oldPrice : 0,
       kaspiPhone: config.kaspiPhone,
       kaspiPhoneDisplay: config.kaspiPhoneDisplay,
@@ -90,8 +95,9 @@ function createApp({ config, db, telegram, materials, log = console }) {
 
   app.get('/api/me', noStore, (req, res) => {
     const token = tokenFrom(req);
-    if (db.isTokenValid(token)) return res.json({ access: true, link: accessLink(req, token) });
-    res.json({ access: false });
+    const i = info(token);
+    if (i.valid) return res.json({ access: true, link: accessLink(req, token), expiresAt: i.expiresAt });
+    res.json({ access: false, expired: !!i.expired, expiresAt: i.expiresAt || null });
   });
 
   // ---------- заявки ----------
@@ -111,8 +117,13 @@ function createApp({ config, db, telegram, materials, log = console }) {
     if (!order) return bad(res, 'not_found', 'Өтінім табылмады', 404);
     const out = { ok: true, status: order.status, orderNo: order.id };
     if (order.status === 'paid') {
-      setAccessCookie(req, res, order.token);
-      out.link = accessLink(req, order.token);
+      const i = info(order.token);
+      if (!i.valid) out.status = 'expired';
+      else {
+        setAccessCookie(req, res, order.token);
+        out.link = accessLink(req, order.token);
+        out.expiresAt = i.expiresAt;
+      }
     }
     res.json(out);
   });
@@ -133,8 +144,13 @@ function createApp({ config, db, telegram, materials, log = console }) {
     const status = r.status === 'approved' ? 'paid' : r.status;
     const out = { ok: true, status, requestNo: r.id };
     if (status === 'paid') {
-      setAccessCookie(req, res, r.token);
-      out.link = accessLink(req, r.token);
+      const i = info(r.token);
+      if (!i.valid) out.status = 'expired';
+      else {
+        setAccessCookie(req, res, r.token);
+        out.link = accessLink(req, r.token);
+        out.expiresAt = i.expiresAt;
+      }
     }
     res.json(out);
   });
@@ -142,7 +158,8 @@ function createApp({ config, db, telegram, materials, log = console }) {
   // ---------- личная ссылка ----------
   app.get('/access/:token', noStore, (req, res) => {
     const token = String(req.params.token);
-    if (!db.isTokenValid(token)) return res.redirect(302, '/?access=bad');
+    const i = info(token);
+    if (!i.valid) return res.redirect(302, i.expired ? '/?access=expired' : '/?access=bad');
     setAccessCookie(req, res, token);
     res.redirect(302, '/?access=ok');
   });

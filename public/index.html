@@ -6,7 +6,8 @@
 <title>Ару Базарбаевнаның материалдары</title>
 <meta name="description" content="Семинардың барлық материалы бір папкада. Kaspi арқылы бір рет төлейсіз.">
 <meta name="theme-color" content="#0A0B0E" id="themeColor">
-<script>(function(){try{var t=localStorage.getItem('sa_theme');if(t==='light')document.documentElement.dataset.theme='light'}catch(e){}})()</script>
+<script>(function(){var d=document.documentElement;try{if(localStorage.getItem('sa_theme')==='light')d.dataset.theme='light';d.lang=localStorage.getItem('sa_lang')==='ru'?'ru':'kk';
+if(!sessionStorage.getItem('sa_intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('intro-on')}catch(e){}})()</script>
 <link rel="preload" href="/fonts/geologica-cyrillic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
@@ -44,7 +45,7 @@
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
 html,body{margin:0}
-body{min-height:100dvh;display:flex;flex-direction:column;color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;background:transparent}
+body{min-height:100svh;display:flex;flex-direction:column;color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;background:transparent}
 a{color:inherit}
 button{font:inherit;color:inherit}
 ::selection{background:var(--gold-soft)}
@@ -54,9 +55,9 @@ svg{flex:none}
 .wrap{width:100%;max-width:460px;margin:0 auto;padding-left:20px;padding-right:20px}
 
 /* ---------- небо: шампань, ювелирная эстетика ---------- */
-.sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.sky .ambient{position:absolute;left:50%;top:min(30vh,300px);width:min(760px,130vw);height:420px;transform:translate(-50%,-50%);border-radius:50%;background:var(--glow);filter:blur(140px)}
-.sky canvas{position:absolute;inset:0;width:100%;height:100%}
+.sky{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;overflow:hidden;transform:translateZ(0)}
+.sky .ambient{position:absolute;left:50%;top:240px;width:min(760px,130vw);height:420px;transform:translate(-50%,-50%);border-radius:50%;background:var(--glow);filter:blur(140px)}
+.sky canvas{position:absolute;top:0;left:0;width:100%;height:100%}
 .dust{position:absolute;border-radius:50%;background:var(--star);opacity:.15;animation:tw 9s ease-in-out infinite}
 .spk{position:absolute;color:var(--star);opacity:.25;animation:fl 12s ease-in-out infinite}
 .spk svg,.jewel svg{display:block;width:100%;height:100%}
@@ -75,11 +76,15 @@ svg{flex:none}
 .contact-link[hidden]{display:none}
 .tgl,.acc{height:36px;border-radius:11px;border:1px solid var(--line);background:var(--glass-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:color .2s,border-color .2s}
 .tgl{width:36px}
+a.tgl[hidden]{display:none}
+.lang{display:inline-flex;height:36px;padding:3px;gap:2px;border-radius:11px;border:1px solid var(--line);background:var(--glass-2);cursor:pointer}
+.lang span{display:grid;place-items:center;min-width:38px;padding:0 6px;border-radius:8px;font:600 11.5px var(--sans);letter-spacing:.05em;color:var(--faint);transition:background .2s,color .2s}
+:root[lang=kk] .lang [data-l=kk],:root[lang=ru] .lang [data-l=ru]{background:var(--gold-soft);color:var(--gold)}
 .tgl:hover,.acc:hover{color:var(--text);border-color:var(--line-2)}
 .tgl svg{width:16px;height:16px}
 .tgl .sun{display:none}
 :root[data-theme=light] .tgl .sun{display:block}:root[data-theme=light] .tgl .moon{display:none}
-.acc{display:none;gap:6px;padding:0 12px;font:500 13px var(--sans);color:var(--gold);white-space:nowrap}
+.acc{display:none;gap:6px;padding:0 12px;font:500 13px var(--sans);color:var(--gold);white-space:nowrap;cursor:default}
 body.has-acc .acc{display:inline-flex}
 
 /* ---------- первый экран ---------- */
@@ -88,7 +93,8 @@ main{flex:1}
 .badge{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--gold-line);background:rgba(255,255,255,.03);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--gold);font:500 12.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;position:relative}
 .badge .jewel{left:-22px;top:-16px}
 h1{position:relative;margin-top:24px;font-weight:600;font-size:clamp(28px,8.4vw,36px);line-height:1.1;letter-spacing:-.03em}
-h1 span{display:block;white-space:nowrap}
+h1>span{display:block;white-space:nowrap}
+h1 em{font-style:normal}
 h1 .jewel{right:-26px;top:-6px;animation-delay:-3s}
 .lead{margin:20px auto 0;max-width:34em;color:var(--muted);font-size:15px;line-height:1.6;text-wrap:balance}
 
@@ -107,7 +113,10 @@ h1 .jewel{right:-26px;top:-6px;animation-delay:-3s}
 .cta:active{transform:scale(.985)}
 .cta svg{width:18px;height:18px}
 .cta .sz{font-weight:500;opacity:.6}
-.note{margin:-6px 0 0;font-size:12px;color:var(--faint);letter-spacing:.01em}
+.term{margin:-4px 0 0;display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--gold)}
+.term:empty{display:none}
+.term svg{width:14px;height:14px}
+.note{margin:-8px 0 0;font-size:12px;color:var(--faint);letter-spacing:.01em}
 body.has-acc .note{display:none}
 
 /* ---------- карточка ---------- */
@@ -148,6 +157,23 @@ body.has-acc .note{display:none}
 footer{text-align:center;color:var(--faint);font-size:12.5px;padding:48px 16px calc(24px + env(safe-area-inset-bottom));letter-spacing:.02em}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,160%);opacity:0;visibility:hidden;background:var(--sheet);color:var(--text);border:1px solid var(--line-2);padding:12px 20px;border-radius:14px;font-size:14.5px;transition:transform .25s;z-index:20;max-width:calc(100% - 32px);box-shadow:var(--shadow-lg)}
 .toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+
+/* ---------- заставка «Семинар by Ару Базарбаевна» ---------- */
+.intro{position:fixed;inset:0;z-index:40;display:none;place-items:center;cursor:pointer;transition:opacity .9s ease,filter .9s ease,transform .9s ease}
+.intro-on .intro,.intro.out{display:grid}
+.intro-on .top,.intro-on main,.intro-on footer{opacity:0}
+.top,main,footer{transition:opacity 1s ease .15s}
+.intro.out{opacity:0;filter:blur(6px);transform:scale(1.04);pointer-events:none}
+.in-c{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.in-j{width:22px;height:30px;color:var(--gold);filter:drop-shadow(0 0 10px rgba(229,209,176,.6));opacity:0;animation:inJ 1.4s .1s cubic-bezier(.2,.8,.2,1) forwards}
+.in-j svg{display:block;width:100%;height:100%}
+.in-k{margin:18px 0 0;font:600 clamp(44px,13vw,60px)/1 var(--display);letter-spacing:-.035em;color:var(--text);opacity:0;animation:inUp 1.1s .35s cubic-bezier(.2,.8,.2,1) forwards}
+.in-line{display:block;width:64px;height:1px;margin:22px 0 18px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:scaleX(0);animation:inL 1s .8s cubic-bezier(.2,.8,.2,1) forwards}
+.in-n{margin:0;font:500 13px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--gold);opacity:0;animation:inUp 1s 1s cubic-bezier(.2,.8,.2,1) forwards}
+.in-n em{font-style:normal;color:var(--muted);letter-spacing:.1em;text-transform:none;margin-right:4px}
+@keyframes inUp{from{opacity:0;transform:translateY(12px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes inL{to{transform:scaleX(1)}}
+@keyframes inJ{0%{opacity:0;transform:scale(.3) rotate(-45deg)}60%{opacity:1}100%{opacity:1;transform:scale(1) rotate(0)}}
 
 /* ---------- окно оплаты ---------- */
 html:has(dialog.md[open]){overflow:hidden}
@@ -248,17 +274,26 @@ dialog.md[open]{animation:mdIn .28s cubic-bezier(.2,.8,.2,1)}
   .md-x{top:22px}
   .md h2{font-size:22px}
 }
-@media(max-width:440px){body.has-acc .brand>span:last-child,body.has-acc .contact-link{display:none}.ch{display:grid;grid-template-columns:48px 1fr;column-gap:14px;row-gap:10px}.ch .fic{grid-row:span 2}.ch .st{grid-column:2;justify-self:start}}
+@media(max-width:440px){body.has-acc .brand>span:last-child,body.has-acc #contactLink{display:none}.ch{display:grid;grid-template-columns:48px 1fr;column-gap:14px;row-gap:10px}.ch .fic{grid-row:span 2}.ch .st{grid-column:2;justify-self:start}}
 @media(prefers-reduced-motion:reduce){.dust,.spk,.jewel,.wait i,.wait span,.dots::after,dialog.md[open],.view.on,.ico.ok path{animation:none}.wait i{opacity:.4}.ico.ok path{stroke-dashoffset:0}.cta,.btn,.toast{transition:none}}
 </style>
 </head>
 <body>
 <div class="sky" aria-hidden="true"><div class="ambient"></div><canvas id="fx"></canvas></div>
 
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="in-c">
+    <span class="in-j"><svg viewBox="0 0 18 24"><path d="M9 0l.75 10.6L18 12l-8.25 1.4L9 24l-.75-10.6L0 12l8.25-1.4z" fill="currentColor"/></svg></span>
+    <p class="in-k">Семинар</p>
+    <i class="in-line"></i>
+    <p class="in-n"><em>by</em> Ару Базарбаевна</p>
+  </div>
+</div>
 <header class="top wrap">
   <span class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1l1.7 9.3L23 12l-9.3 1.7L12 23l-1.7-9.3L1 12l9.3-1.7z" fill="currentColor"/></svg></span><span>Ару Базарбаевна</span></span>
-  <a class="contact-link" id="contactLink" href="#" target="_blank" rel="noopener" hidden>Байланыс</a>
-  <button class="acc" id="acc" type="button" aria-label="Жеке сілтеме">✓ Қолжетімділік бар</button>
+  <a class="tgl" id="contactLink" href="#" target="_blank" rel="noopener" hidden title="Байланыс" aria-label="Байланыс"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5z"/></svg></a>
+  <button class="lang" id="lang" type="button" aria-label="Тіл / Язык"><span data-l="kk">ҚАЗ</span><span data-l="ru">РУС</span></button>
+  <span class="acc" id="acc"><span data-i="acc">✓ Қолжетімділік бар</span></span>
   <button class="tgl" id="tgl" type="button" aria-label="Тақырыпты ауыстыру">
     <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
     <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -267,30 +302,31 @@ dialog.md[open]{animation:mdIn .28s cubic-bezier(.2,.8,.2,1)}
 
 <main class="wrap">
   <section class="hero">
-    <span class="badge"><span class="jewel" aria-hidden="true"><svg viewBox="0 0 18 24"><path d="M9 0l.75 10.6L18 12l-8.25 1.4L9 24l-.75-10.6L0 12l8.25-1.4z" fill="currentColor"/></svg></span>Семинар материалдары</span>
-    <h1><span>Ару Базарбаевнаның</span><span>материалдары<span class="jewel" aria-hidden="true"><svg viewBox="0 0 18 24"><path d="M9 0l.75 10.6L18 12l-8.25 1.4L9 24l-.75-10.6L0 12l8.25-1.4z" fill="currentColor"/></svg></span></span></h1>
-    <p class="lead">Нормативтік құжаттар, бұйрықтар, әдістемелер, слайдтар мен кітаптар — педагог-психологқа арналған толық жинақ бір архивте.</p>
+    <span class="badge"><span class="jewel" aria-hidden="true"><svg viewBox="0 0 18 24"><path d="M9 0l.75 10.6L18 12l-8.25 1.4L9 24l-.75-10.6L0 12l8.25-1.4z" fill="currentColor"/></svg></span><span data-i="badge">Семинар материалдары</span></span>
+    <h1><span data-i="h1a">Ару Базарбаевнаның</span><span><em data-i="h1b">материалдары</em><span class="jewel" aria-hidden="true"><svg viewBox="0 0 18 24"><path d="M9 0l.75 10.6L18 12l-8.25 1.4L9 24l-.75-10.6L0 12l8.25-1.4z" fill="currentColor"/></svg></span></span></h1>
+    <p class="lead"><span data-i="lead">Нормативтік құжаттар, бұйрықтар, әдістемелер, слайдтар мен кітаптар — педагог-психологқа арналған толық жинақ бір архивте.</span></p>
 
     <div class="offer">
       <div class="price" id="offer"><s class="js-old" aria-label="Бұрынғы баға"></s><b class="js-price">1 000 ₸</b><span class="off" id="disc"></span></div>
       <a class="cta" id="bDl" href="/api/download/all">Қолжетімділік алу</a>
-      <p class="note">Үлгеріп қалыңыз! Баға кез келген уақытта көтерілуі мүмкін</p>
+      <p class="term" id="term"></p>
+      <p class="note"><span data-i="note">Үлгеріп қалыңыз! Баға кез келген уақытта көтерілуі мүмкін</span></p>
     </div>
   </section>
 
   <article class="card" id="mat">
     <div class="ch">
       <span class="fic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></span>
-      <div><h2 id="fTitle">Семинар материалдары</h2><p class="fm" id="fInfo">Жүктелуде…</p></div>
+      <div><h2 id="fTitle"><span data-i="badge">Семинар материалдары</span></h2><p class="fm" id="fInfo">Жүктелуде…</p></div>
       <span class="st" id="fSt"></span>
     </div>
     <ul class="dirs" id="dirs"></ul>
   </article>
 
   <ul class="perks" id="hint">
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Kaspi аударым</li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Бірден ашылады</li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Бір рет төлейсіз</li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i="perk1">Kaspi аударым</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i="perk2">Бірден ашылады</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i="perk3">Бір рет төлейсіз</span></li>
   </ul>
 </main>
 
@@ -305,36 +341,36 @@ dialog.md[open]{animation:mdIn .28s cubic-bezier(.2,.8,.2,1)}
   <!-- шаг 1: перевод -->
   <section class="view" data-v="pay">
     <div class="steps"><i class="on"></i><i></i><span>1 / 2</span></div>
-    <h2 id="mdT">Kaspi арқылы аударыңыз</h2>
-    <p class="sub">Бір төлем — папкадағы барлық материал сіздікі.</p>
+    <h2 id="mdT"><span data-i="m_t1">Kaspi арқылы аударыңыз</span></h2>
+    <p class="sub"><span data-i="m_s1">Бір төлем — папкадағы барлық материал сіздікі.</span></p>
     <div class="stack">
       <div class="rcpt">
-        <div class="rc"><small>Аударым сомасы</small><div class="amt"><b class="js-price">999 ₸</b><s class="js-old"></s></div></div>
+        <div class="rc"><small><span data-i="m_sum">Аударым сомасы</span></small><div class="amt"><b class="js-price">999 ₸</b><s class="js-old"></s></div></div>
         <div class="cut"></div>
-        <div class="rc"><small>Kaspi нөмірі</small><div class="num"><strong id="kp">—</strong><button type="button" class="cp" id="kpCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg><span>Көшіру</span></button></div></div>
+        <div class="rc"><small><span data-i="m_num">Kaspi нөмірі</span></small><div class="num"><strong id="kp">—</strong><button type="button" class="cp" id="kpCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg><span><span data-i="m_copy">Көшіру</span></span></button></div></div>
       </div>
-      <figure class="qr" id="qr" hidden><img id="qrImg" alt="Kaspi QR" width="170" height="170"><figcaption>немесе QR-ды сканерлеңіз</figcaption></figure>
+      <figure class="qr" id="qr" hidden><img id="qrImg" alt="Kaspi QR" width="170" height="170"><figcaption><span data-i="m_qr">немесе QR-ды сканерлеңіз</span></figcaption></figure>
       <ol class="how">
-        <li><span><b>Kaspi</b> → Аударымдар → Kaspi клиентіне</span></li>
-        <li><span>Нөмірді қойып, <b class="js-price">999 ₸</b> аударыңыз</span></li>
-        <li><span>Осында оралып, <b>«Аудардым»</b> батырмасын басыңыз</span></li>
+        <li><span data-i="how1"><b>Kaspi</b> → Аударымдар → Kaspi клиентіне</span></li>
+        <li><span data-i="how2">Нөмірді қойып, <b class="js-price">999 ₸</b> аударыңыз</span></li>
+        <li><span data-i="how3">Осында оралып, <b>«Аудардым»</b> батырмасын басыңыз</span></li>
       </ol>
-      <button class="btn b-main" type="button" data-go="form">Аудардым<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      <button class="lnk" type="button" data-go="restore">Бұрын төледім</button>
+      <button class="btn b-main" type="button" data-go="form"><span data-i="m_sent">Аудардым</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button class="lnk" type="button" data-go="restore"><span data-i="m_paid_before">Бұрын төледім</span></button>
     </div>
   </section>
 
   <!-- шаг 2: данные -->
   <section class="view" data-v="form">
     <div class="steps"><i class="on"></i><i class="on"></i><span>2 / 2</span></div>
-    <h2>Соңғы қадам</h2>
-    <p class="sub">Аударым жасалған Kaspi нөмірін жазыңыз — төлемді осы бойынша тексереміз.</p>
+    <h2><span data-i="m_t2">Соңғы қадам</span></h2>
+    <p class="sub"><span data-i="m_s2">Аударым жасалған Kaspi нөмірін жазыңыз — төлемді осы бойынша тексереміз.</span></p>
     <form class="stack" id="payF" novalidate>
-      <div><div class="fl"><input id="pName" name="name" placeholder=" " autocomplete="name" autocapitalize="words" maxlength="80" enterkeyhint="next"><label for="pName">Аты-жөніңіз</label><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><small class="err" id="pNameE"></small></div>
-      <div><div class="fl"><input id="pPhone" class="js-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder=" " enterkeyhint="done"><label for="pPhone">Kaspi-дағы телефон нөміріңіз</label><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18h2"/></svg></div><small class="err" id="pPhoneE"></small></div>
+      <div><div class="fl"><input id="pName" name="name" placeholder=" " autocomplete="name" autocapitalize="words" maxlength="80" enterkeyhint="next"><label for="pName"><span data-i="f_name">Аты-жөніңіз</span></label><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><small class="err" id="pNameE"></small></div>
+      <div><div class="fl"><input id="pPhone" class="js-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder=" " enterkeyhint="done"><label for="pPhone"><span data-i="f_phone">Kaspi-дағы телефон нөміріңіз</span></label><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18h2"/></svg></div><small class="err" id="pPhoneE"></small></div>
       <small class="err" id="payE" role="alert"></small>
-      <button class="btn b-main" type="submit" id="payB">Төледім</button>
-      <button class="lnk" type="button" data-go="pay">← Артқа</button>
+      <button class="btn b-main" type="submit" id="payB"><span data-i="pay_btn">Төледім</span></button>
+      <button class="lnk" type="button" data-go="pay"><span data-i="back">← Артқа</span></button>
     </form>
   </section>
 
@@ -345,8 +381,8 @@ dialog.md[open]{animation:mdIn .28s cubic-bezier(.2,.8,.2,1)}
     <p class="sub" id="wP"></p>
     <div class="stack">
       <p class="ono" id="wNo"></p>
-      <p class="sub" style="margin:0;font-size:13.5px">Бетті жапсаңыз да тексеру тоқтамайды — қайта кіргенде нәтижені көресіз.</p>
-      <button class="btn b-sec" type="button" data-close>Жабу</button>
+      <p class="sub" style="margin:0;font-size:13.5px"><span data-i="w_note">Бетті жапсаңыз да тексеру тоқтамайды — қайта кіргенде нәтижені көресіз.</span></p>
+      <button class="btn b-sec" type="button" data-close><span data-i="close">Жабу</span></button>
     </div>
   </section>
 
@@ -354,58 +390,41 @@ dialog.md[open]{animation:mdIn .28s cubic-bezier(.2,.8,.2,1)}
   <section class="view c" data-v="ok">
     <div class="ico ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <h2 id="oT">Төлем расталды!</h2>
-    <p class="sub">Енді әр папканы жеке-жеке немесе барлығын бір архивпен жүктей аласыз.</p>
-    <div class="stack" style="margin-top:18px"><p class="wifi" id="wifi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.4a10 10 0 0 1 14 0M8.5 15.9a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg><span>Мобильді интернетте папкаларды жеке-жеке жүктеген ыңғайлы, барлығын бірден — Wi-Fi арқылы.</span></p></div>
+    <p class="ono" id="oTerm" style="margin:10px 0 0"></p>
+    <p class="sub"><span data-i="o_sub">Енді әр папканы жеке-жеке немесе барлығын бір архивпен жүктей аласыз.</span></p>
+    <div class="stack" style="margin-top:18px"><p class="wifi" id="wifi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.4a10 10 0 0 1 14 0M8.5 15.9a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg><span><span data-i="o_wifi">Мобильді интернетте папкаларды жеке-жеке жүктеген ыңғайлы, барлығын бірден — Wi-Fi арқылы.</span></span></p></div>
     <div class="stack">
-      <div class="box">
-        <h3>Жеке сілтемеңіз</h3>
-        <input class="js-link" readonly aria-label="Жеке сілтеме" onclick="this.select()">
-        <button class="cp js-copy-link" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg><span>Сілтемені көшіру</span></button>
-        <p>Басқа құрылғыда немесе браузер тазартылғаннан кейін осы сілтеме арқылы ашасыз. Ешкімге бермеңіз.</p>
-      </div>
-      <button class="btn b-main" type="button" id="oGo" hidden></button>
-      <button class="btn b-sec" type="button" data-close data-to-mat>Жабу</button>
+            <button class="btn b-main" type="button" id="oGo" hidden></button>
+      <button class="btn b-sec" type="button" data-close data-to-mat><span data-i="close">Жабу</span></button>
     </div>
   </section>
 
   <!-- отклонено -->
   <section class="view c" data-v="fail">
     <div class="ico no" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></div>
-    <h2>Төлем табылмады</h2>
+    <h2><span data-i="f_t">Төлем табылмады</span></h2>
     <p class="sub" id="fP"></p>
     <div class="stack">
-      <p class="sub" style="margin:0">Егер төлеген болсаңыз, байланысыңыз:<br><span class="contact" id="fC"></span></p>
+      <p class="sub" style="margin:0"><span data-i="f_contact">Егер төлеген болсаңыз, байланысыңыз:</span><br><span class="contact" id="fC"></span></p>
       <p class="ono" id="fK"></p>
-      <button class="btn b-main" type="button" data-go="pay">Қайта жіберу</button>
-      <button class="btn b-sec" type="button" data-close>Жабу</button>
+      <button class="btn b-main" type="button" data-go="pay"><span data-i="f_again">Қайта жіберу</span></button>
+      <button class="btn b-sec" type="button" data-close><span data-i="close">Жабу</span></button>
     </div>
   </section>
 
   <!-- восстановление -->
   <section class="view" data-v="restore">
-    <h2>Қолжетімділікті қайтару</h2>
-    <p class="sub">Төлем кезінде жазған Kaspi нөміріңізді енгізіңіз — тексеріп, папканы қайта ашамыз.</p>
+    <h2><span data-i="r_t">Қолжетімділікті қайтару</span></h2>
+    <p class="sub"><span data-i="r_s">Төлем кезінде жазған Kaspi нөміріңізді енгізіңіз — тексеріп, папканы қайта ашамыз.</span></p>
     <form class="stack" id="resF" novalidate>
-      <div><div class="fl"><input id="rPhone" class="js-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder=" " enterkeyhint="send"><label for="rPhone">Kaspi-дағы телефон нөміріңіз</label><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18h2"/></svg></div><small class="err" id="rPhoneE"></small></div>
+      <div><div class="fl"><input id="rPhone" class="js-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder=" " enterkeyhint="send"><label for="rPhone"><span data-i="f_phone">Kaspi-дағы телефон нөміріңіз</span></label><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18h2"/></svg></div><small class="err" id="rPhoneE"></small></div>
       <small class="err" id="resE" role="alert"></small>
-      <button class="btn b-main" type="submit" id="resB">Сұрау жіберу</button>
-      <button class="lnk" type="button" data-go="pay">← Төлемге оралу</button>
+      <button class="btn b-main" type="submit" id="resB"><span data-i="r_btn">Сұрау жіберу</span></button>
+      <button class="lnk" type="button" data-go="pay"><span data-i="r_back">← Төлемге оралу</span></button>
     </form>
   </section>
 
-  <!-- личная ссылка -->
-  <section class="view" data-v="me">
-    <h2>Сізде толық қолжетімділік бар ✓</h2>
-    <p class="sub">Басқа құрылғыда ашу үшін жеке сілтемені өзіңізге жіберіп қойыңыз.</p>
-    <div class="stack">
-      <div class="box">
-        <input class="js-link" readonly aria-label="Жеке сілтеме" onclick="this.select()">
-        <button class="cp js-copy-link" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg><span>Сілтемені көшіру</span></button>
-        <p>Сілтемені ешкімге бермеңіз.</p>
-      </div>
-      <button class="btn b-sec" type="button" data-close>Жабу</button>
-    </div>
-  </section>
+
 </dialog>
 
 <script>
@@ -422,7 +441,7 @@ const arrowIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const dlIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg>';
 const toast=$('toast'),md=$('md');
 
-let folder={title:'',count:0,size:'',folders:[]},cfg={price:999,oldPrice:0,kaspiPhone:'',kaspiPhoneDisplay:'',hasQr:false,supportContact:''},access=false,link='',intent=null;
+let folder={title:'',count:0,size:'',folders:[]},cfg={price:999,oldPrice:0,kaspiPhone:'',kaspiPhoneDisplay:'',hasQr:false,supportContact:''},access=false,link='',expiresAt=null,intent=null;
 const money=n=>Number(n).toLocaleString('ru-RU').replace(/\s/g,' ')+' ₸';
 
 let tt;const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2600)};
@@ -437,6 +456,39 @@ const store={
   del(k){try{localStorage.removeItem(k)}catch{}}
 };
 
+
+/* ---------- язык: қазақша / русский ---------- */
+const RU={"acc": "✓ Доступ открыт", "badge": "Материалы семинара", "lead": "Нормативные документы, приказы, методики, слайды и книги — полный сборник для педагога-психолога в одном архиве.", "note": "Успейте! Цена может вырасти в любой момент", "perk1": "Перевод через Kaspi", "perk2": "Открывается сразу", "perk3": "Оплата один раз", "m_t1": "Переведите через Kaspi", "m_s1": "Один платёж — и все материалы ваши.", "m_sum": "Сумма перевода", "m_num": "Номер Kaspi", "m_copy": "Копировать", "m_qr": "или отсканируйте QR", "m_sent": "Я перевёл(а)", "m_paid_before": "Я уже оплачивал(а)", "m_t2": "Последний шаг", "m_s2": "Укажите номер Kaspi, с которого был перевод — по нему мы проверим оплату.", "f_name": "Ваше имя", "f_phone": "Ваш номер в Kaspi", "pay_btn": "Я оплатил(а)", "back": "← Назад", "w_note": "Можно закрыть страницу — проверка продолжится, результат увидите при следующем входе.", "close": "Закрыть", "o_sub": "Теперь можно скачать каждую папку отдельно или всё одним архивом.", "o_wifi": "С мобильного интернета удобнее скачивать папки по одной, всё сразу — через Wi-Fi.", "f_t": "Оплата не найдена", "f_again": "Отправить снова", "r_t": "Восстановить доступ", "r_s": "Укажите номер Kaspi, который вводили при оплате — проверим и откроем доступ снова.", "r_btn": "Отправить запрос", "r_back": "← Вернуться к оплате", "how1": "<b>Kaspi</b> → Переводы → Клиенту Kaspi", "how2": "Вставьте номер и переведите <b class=\"js-price\"></b>", "how3": "Вернитесь сюда и нажмите <b>«Я перевёл(а)»</b>", "f_contact": "Если вы оплатили, свяжитесь:", "h1a": "Материалы", "h1b": "Ару Базарбаевны"};
+const D={"kk": {"folders": "{p} папка · {f} файл", "empty": "Әзірге бос", "loading": "Жүктелуде…", "load_fail": "Жүктеу мүмкін болмады. Бетті жаңартып көріңіз.", "open": "✓ Ашық", "closed": "Жабық", "dl_all": "Барлығын жүктеу", "get": "Қолжетімділік алу", "dl": "Жүктеу", "files": "{n} файл", "downloading": "Жүктелуде…", "copied": "Көшірілді ✓", "copy_manual": "Қолмен көшіріңіз", "e_phone_empty": "Телефон нөміріңізді жазыңыз", "e_phone_fmt": "Нөмір +7 (7XX) форматында болуы керек", "e_phone_short": "Нөмір толық емес: +7 (7XX) XXX-XX-XX", "e_name": "Аты-жөніңізді жазыңыз", "e_generic": "Қате шықты. Қайталап көріңіз.", "e_net": "Интернет байланысын тексеріп, қайталап көріңіз.", "e_rate": "Тым көп сұрау. 10 минуттан кейін қайталап көріңіз.", "sending": "Жіберілуде…", "pay_btn": "Төледім", "r_btn": "Сұрау жіберу", "w_order": "Төлем тексерілуде", "w_restore": "Сұрау тексерілуде", "wp_order": "Аударымды Kaspi-ден тексеріп жатырмыз. Әдетте бірнеше минут — расталған соң папка өздігінен ашылады.", "wp_restore": "Төлеміңізді тексеріп жатырмыз. Расталған соң папка осы жерде өздігінен ашылады.", "no_order": "Өтінім №", "no_restore": "Сұрау №", "ok_order": "Төлем расталды!", "ok_restore": "Қолжетімділік қайтарылды!", "to_folders": "Папкаларға өту", "fp_order": "Көрсетілген нөмірден аударым табылмады. Сома мен нөмірді тексеріп, қайталап көріңіз.", "fp_restore": "Бұл нөмір бойынша расталған төлем табылмады.", "fp_expired": "Қолжетімділік мерзімі ({d} күн) аяқталды.", "t_expired": "Мерзімі аяқталды", "term_before": "Қолжетімділік {per} беріледі", "per_month": "1 айға", "per_days": "{d} күнге", "term_after": "Қолжетімділік {date} дейін · {n} күн қалды", "term_until": "Қолжетімділік {date} дейін ашық", "t_ok": "Қолжетімділік ашылды ✓", "t_bad": "Сілтеме жарамсыз немесе ескірген", "t_exp": "Қолжетімділік мерзімі аяқталды", "folder_title": "Семинар материалдары", "contact": "Байланыс", "title": "Ару Базарбаевнаның материалдары"}, "ru": {"folders": "{p} {pw} · {f} {fw}", "empty": "Пока пусто", "loading": "Загрузка…", "load_fail": "Не удалось загрузить. Обновите страницу.", "open": "✓ Открыто", "closed": "Закрыто", "dl_all": "Скачать всё", "get": "Получить доступ", "dl": "Скачать", "files": "{n} {fw}", "downloading": "Загрузка…", "copied": "Скопировано ✓", "copy_manual": "Скопируйте вручную", "e_phone_empty": "Укажите номер телефона", "e_phone_fmt": "Номер должен быть в формате +7 (7XX)", "e_phone_short": "Номер неполный: +7 (7XX) XXX-XX-XX", "e_name": "Укажите ваше имя", "e_generic": "Произошла ошибка. Попробуйте снова.", "e_net": "Проверьте интернет и попробуйте снова.", "e_rate": "Слишком много запросов. Попробуйте через 10 минут.", "sending": "Отправка…", "pay_btn": "Я оплатил(а)", "r_btn": "Отправить запрос", "w_order": "Проверяем оплату", "w_restore": "Проверяем запрос", "wp_order": "Проверяем перевод в Kaspi. Обычно это несколько минут — после подтверждения материалы откроются сами.", "wp_restore": "Проверяем вашу оплату. После подтверждения доступ откроется на этом устройстве автоматически.", "no_order": "Заявка №", "no_restore": "Запрос №", "ok_order": "Оплата подтверждена!", "ok_restore": "Доступ восстановлен!", "to_folders": "Перейти к папкам", "fp_order": "Перевод с указанного номера не найден. Проверьте сумму и номер и попробуйте снова.", "fp_restore": "Подтверждённая оплата по этому номеру не найдена.", "fp_expired": "Срок доступа ({d} дн.) истёк.", "t_expired": "Срок истёк", "term_before": "Доступ открывается {per}", "per_month": "на 1 месяц", "per_days": "на {d} дн.", "term_after": "Доступ до {date} · осталось {n} {nw}", "term_until": "Доступ открыт до {date}", "t_ok": "Доступ открыт ✓", "t_bad": "Ссылка недействительна или устарела", "t_exp": "Срок доступа истёк", "folder_title": "Материалы семинара", "contact": "Связаться", "title": "Материалы Ару Базарбаевны"}};
+const KK={};for(const el of document.querySelectorAll('[data-i]'))KK[el.dataset.i]=el.innerHTML;
+let lang=document.documentElement.lang==='ru'?'ru':'kk';
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+function t(k,v={}){
+  let s=(D[lang]&&D[lang][k])??D.kk[k]??k;
+  if(lang==='ru'){
+    if(v.f!=null)v.fw=plural(v.f,'файл','файла','файлов');
+    if(v.p!=null)v.pw=plural(v.p,'папка','папки','папок');
+    if(v.n!=null){v.fw=v.fw||plural(v.n,'файл','файла','файлов');v.nw=plural(v.n,'день','дня','дней')}
+  }
+  return s.replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+}
+function applyLang(){
+  document.documentElement.lang=lang;
+  for(const el of document.querySelectorAll('[data-i]'))el.innerHTML=lang==='ru'?(RU[el.dataset.i]??KK[el.dataset.i]):KK[el.dataset.i];
+  for(const el of document.querySelectorAll('.js-price'))el.textContent=money(cfg.price);
+  document.title=t('title');
+  const cl=$('contactLink');cl.title=cl.ariaLabel=t('contact');
+  render();
+}
+$('lang').addEventListener('click',()=>{lang=lang==='ru'?'kk':'ru';try{localStorage.setItem('sa_lang',lang)}catch{}applyLang()});
+const fmtDate=iso=>new Date(iso).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'});
+function termText(){
+  if(access&&expiresAt){const n=Math.max(1,Math.ceil((new Date(expiresAt)-Date.now())/86400000));return t('term_after',{date:fmtDate(expiresAt),n})}
+  if(!access&&cfg.accessDays)return t('term_before',{per:cfg.accessDays===30?t('per_month'):t('per_days',{d:cfg.accessDays})});
+  return '';
+}
+const clockIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+
 /* ---------- тема ---------- */
 const mq=matchMedia('(prefers-color-scheme: dark)');
 const curTheme=()=>document.documentElement.dataset.theme==='light'?'light':'dark';
@@ -447,21 +499,23 @@ mq.addEventListener?.('change',paintBar);paintBar();
 /* ---------- папка ---------- */
 function render(){
   if(folder.title)$('fTitle').textContent=folder.title;
-  $('fInfo').textContent=folder.count?`${folder.folders.filter(g=>g.name).length} папка · ${folder.count} файл`:'Әзірге бос';
+  $('fInfo').textContent=folder.count?t('folders',{p:folder.folders.filter(g=>g.name).length,f:folder.count}):t('empty');
+  $('fTitle').textContent=!folder.title||folder.title===D.kk.folder_title?t('folder_title'):folder.title;
+  $('term').innerHTML=(termText()?clockIco:'')+esc(termText());
   const st=$('fSt');
   st.className='st'+(access?' ok':'');
-  st.innerHTML=access?'✓ Ашық':lock.replace('class="lk"','')+'Жабық';
-  $('bDl').innerHTML=access?dlIco+'Барлығын жүктеу':'Қолжетімділік алу'+arrowIco;
+  st.innerHTML=access?t('open'):lock.replace('class="lk"','')+t('closed');
+  $('bDl').innerHTML=access?dlIco+t('dl_all'):t('get')+arrowIco;
   $('hint').hidden=access;
   $('offer').hidden=access;
   // 7 папок: до оплаты — с замком (открывают оплату), после — каждая скачивается своим ZIP
   $('dirs').innerHTML=folder.folders.filter(g=>g.name).map(g=>access
-    ?`<li><a class="dir open" href="/api/download/folder/${esc(g.id)}"><span class="di">${dirIco}</span><span class="dn"><b>${esc(g.name)}</b><small>${g.count} файл · ${esc(g.size)}</small></span><span class="da">${dlIco}Жүктеу</span></a></li>`
-    :`<li><button class="dir" type="button"><span class="di">${dirIco}</span><span class="dn"><b>${esc(g.name)}</b><small>${g.count} файл</small></span><span class="da">${lock}Жабық</span></button></li>`).join('');
+    ?`<li><a class="dir open" href="/api/download/folder/${esc(g.id)}"><span class="di">${dirIco}</span><span class="dn"><b>${esc(g.name)}</b><small>${t('files',{n:g.count})} · ${esc(g.size)}</small></span><span class="da">${dlIco}${t('dl')}</span></a></li>`
+    :`<li><button class="dir" type="button"><span class="di">${dirIco}</span><span class="dn"><b>${esc(g.name)}</b><small>${t('files',{n:g.count})}</small></span><span class="da">${lock}${t('closed')}</span></button></li>`).join('');
 }
 async function loadFolder(){const m=await api('/api/materials');if(m.ok)folder=m.data;return m.ok}
-$('bDl').addEventListener('click',e=>{if(!access){e.preventDefault();openPay({act:'download'});return}say('Жүктелуде…')});
-$('dirs').addEventListener('click',e=>{const d=e.target.closest('.dir');if(!d)return;if(!access){openPay({act:'download'});return}say('Жүктелуде…')});
+$('bDl').addEventListener('click',e=>{if(!access){e.preventDefault();openPay({act:'download'});return}say(t('downloading'))});
+$('dirs').addEventListener('click',e=>{const d=e.target.closest('.dir');if(!d)return;if(!access){openPay({act:'download'});return}say(t('downloading'))});
 async function setAccess(v,l){
   const was=access;access=!!v;if(l)link=l;
   document.body.classList.toggle('has-acc',access);
@@ -495,7 +549,6 @@ md.addEventListener('click',e=>{
   const c=e.target.closest('[data-close]');
   if(c){md.close();if(c.hasAttribute('data-to-mat'))$('mat').scrollIntoView({behavior:'smooth',block:'center'})}
 });
-$('acc').addEventListener('click',()=>{for(const i of document.querySelectorAll('.js-link'))i.value=link;show('me')});
 function openPay(it){
   intent=it||null;
   const p=store.get('sa_pending');
@@ -514,11 +567,10 @@ async function copy(text,btn){
     (md.open?md:document.body).appendChild(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove();
   }
   const sp=btn.querySelector('span'),old=sp.dataset.t||(sp.dataset.t=sp.textContent);
-  sp.textContent=ok?'Көшірілді ✓':'Қолмен көшіріңіз';btn.classList.toggle('done',ok);
+  sp.textContent=ok?t('copied'):t('copy_manual');btn.classList.toggle('done',ok);
   setTimeout(()=>{sp.textContent=old;btn.classList.remove('done')},2200);
 }
 $('kpCopy').addEventListener('click',e=>copy(cfg.kaspiPhone,e.currentTarget));
-for(const b of document.querySelectorAll('.js-copy-link'))b.addEventListener('click',e=>copy(link,e.currentTarget));
 
 /* ---------- маска +7 (7XX) XXX-XX-XX ---------- */
 function localDigits(v){
@@ -549,12 +601,13 @@ for(const inp of document.querySelectorAll('.js-phone')){
     inp.removeAttribute('aria-invalid');$(inp.id+'E').textContent='';
   });
 }
+const srvErr=d=>({rate_limited:t('e_rate'),bad_phone:t('e_phone_short'),bad_name:t('e_name')})[d.code]||(lang==='kk'&&d.error)||t('e_generic');
 function checkPhone(inp){
   const d=localDigits(inp.value);
   let m='';
-  if(!d)m='Телефон нөміріңізді жазыңыз';
-  else if(d[0]!=='7')m='Нөмір +7 (7XX) форматында болуы керек';
-  else if(d.length<10)m='Нөмір толық емес: +7 (7XX) XXX-XX-XX';
+  if(!d)m=t('e_phone_empty');
+  else if(d[0]!=='7')m=t('e_phone_fmt');
+  else if(d.length<10)m=t('e_phone_short');
   $(inp.id+'E').textContent=m;inp.setAttribute('aria-invalid',m?'true':'false');
   return m?null:'+7'+d;
 }
@@ -567,19 +620,19 @@ $('payF').addEventListener('submit',async e=>{
   e.preventDefault();
   const name=$('pName').value.trim().replace(/\s+/g,' ');
   let bad=false;
-  if(name.length<2){$('pNameE').textContent='Аты-жөніңізді жазыңыз';$('pName').setAttribute('aria-invalid','true');bad=true}
+  if(name.length<2){$('pNameE').textContent=t('e_name');$('pName').setAttribute('aria-invalid','true');bad=true}
   const phone=checkPhone($('pPhone'));
   if(!phone)bad=true;
   if(bad){md.querySelector('.view.on [aria-invalid=true]').focus();return}
-  const b=$('payB');b.disabled=true;b.textContent='Жіберілуде…';$('payE').textContent='';
+  const b=$('payB');b.disabled=true;b.textContent=t('sending');$('payE').textContent='';
   try{
     const r=await api('/api/orders',{method:'POST',body:JSON.stringify({name,phone})});
-    if(!r.ok){$('payE').textContent=r.data.error||'Қате шықты. Қайталап көріңіз.';return}
+    if(!r.ok){$('payE').textContent=srvErr(r.data);return}
     document.activeElement?.blur();
     const p={kind:'order',id:r.data.orderId,no:r.data.orderNo};
     store.set('sa_pending',p);showWait(p);startPoll();
-  }catch{$('payE').textContent='Интернет байланысын тексеріп, қайталап көріңіз.'}
-  finally{b.disabled=false;b.textContent='Төледім'}
+  }catch{$('payE').textContent=t('e_net')}
+  finally{b.disabled=false;b.textContent=t('pay_btn')}
 });
 
 /* ---------- восстановление ---------- */
@@ -587,23 +640,23 @@ $('resF').addEventListener('submit',async e=>{
   e.preventDefault();
   const phone=checkPhone($('rPhone'));
   if(!phone){$('rPhone').focus();return}
-  const b=$('resB');b.disabled=true;b.textContent='Жіберілуде…';$('resE').textContent='';
+  const b=$('resB');b.disabled=true;b.textContent=t('sending');$('resE').textContent='';
   try{
     const r=await api('/api/restore',{method:'POST',body:JSON.stringify({phone})});
-    if(!r.ok){$('resE').textContent=r.data.error||'Қате шықты. Қайталап көріңіз.';return}
+    if(!r.ok){$('resE').textContent=srvErr(r.data);return}
     document.activeElement?.blur();
     const p={kind:'restore',id:r.data.restoreId,no:r.data.requestNo};
     store.set('sa_pending',p);showWait(p);startPoll();
-  }catch{$('resE').textContent='Интернет байланысын тексеріп, қайталап көріңіз.'}
-  finally{b.disabled=false;b.textContent='Сұрау жіберу'}
+  }catch{$('resE').textContent=t('e_net')}
+  finally{b.disabled=false;b.textContent=t('r_btn')}
 });
 
 /* ---------- ожидание и опрос каждые 4 с ---------- */
 function showWait(p){
   const r=p.kind==='restore';
-  $('wT').textContent=r?'Сұрау тексерілуде':'Төлем тексерілуде';
-  $('wP').textContent=r?'Төлеміңізді тексеріп жатырмыз. Расталған соң папка осы жерде өздігінен ашылады.':'Аударымды Kaspi-ден тексеріп жатырмыз. Әдетте бірнеше минут — расталған соң папка өздігінен ашылады.';
-  $('wNo').textContent=(r?'Сұрау №':'Өтінім №')+p.no;
+  $('wT').textContent=t(r?'w_restore':'w_order');
+  $('wP').textContent=t(r?'wp_restore':'wp_order');
+  $('wNo').textContent=t(r?'no_restore':'no_order')+p.no;
   show('wait');
 }
 let pollT=null,busy=false;
@@ -620,8 +673,11 @@ async function poll(){
     if(r.data.status==='paid'){
       store.del('sa_pending');store.del('sa_form');stopPoll();
       const me=await api('/api/me');
+      expiresAt=r.data.expiresAt||me.data.expiresAt||null;
       await setAccess(me.data.access||true,r.data.link||me.data.link);
       showOk(p);
+    }else if(r.data.status==='expired'){
+      store.del('sa_pending');stopPoll();showFail({...p,expired:true});
     }else if(r.data.status==='rejected'){
       store.del('sa_pending');stopPoll();showFail(p);
     }
@@ -630,9 +686,10 @@ async function poll(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store.get('sa_pending'))poll()});
 
 function showOk(p){
-  $('oT').textContent=p&&p.kind==='restore'?'Қолжетімділік қайтарылды!':'Төлем расталды!';
+  $('oT').textContent=t(p&&p.kind==='restore'?'ok_restore':'ok_order');
+  $('oTerm').textContent=expiresAt?t('term_until',{date:fmtDate(expiresAt)}):'';
   const g=$('oGo');g.hidden=!intent;
-  if(intent){g.innerHTML='Папкаларға өту';g.dataset.act='download'}
+  if(intent){g.innerHTML=t('to_folders');g.dataset.act='download'}
   show('ok');
 }
 $('oGo').addEventListener('click',e=>{md.close();runIntent({act:e.currentTarget.dataset.act});intent=null});
@@ -647,16 +704,28 @@ function contactHtml(){
 }
 function showFail(p){
   const r=p&&p.kind==='restore';
-  $('fK').textContent=(r?'Сұрау №':'Өтінім №')+(p?p.no:'');
-  $('fP').textContent=r?'Бұл нөмір бойынша расталған төлем табылмады.':'Көрсетілген нөмірден аударым табылмады. Сома мен нөмірді тексеріп, қайталап көріңіз.';
+  $('fK').textContent=t(r?'no_restore':'no_order')+(p?p.no:'');
+  $('fP').textContent=p&&p.expired?t('fp_expired',{d:cfg.accessDays}):t(r?'fp_restore':'fp_order');
   $('fC').innerHTML=contactHtml();
   show('fail');
 }
 
+/* ---------- заставка ---------- */
+const introDone=new Promise(res=>{
+  const root=document.documentElement,el=$('intro');
+  if(!root.classList.contains('intro-on')){res();return}
+  try{sessionStorage.setItem('sa_intro','1')}catch{}
+  let done=false;
+  const finish=()=>{if(done)return;done=true;el.classList.add('out');root.classList.remove('intro-on');setTimeout(()=>{el.remove();res()},900)};
+  el.addEventListener('click',finish);
+  setTimeout(finish,2600);
+});
+
 /* ---------- старт ---------- */
 (async()=>{
+  let c,me;
   try{
-    const [c,me]=await Promise.all([api('/api/config'),api('/api/me')]);
+    [c,me]=await Promise.all([api('/api/config'),api('/api/me')]);
     if(c.ok)cfg={...cfg,...c.data};
     if(!(await loadFolder()))throw 0;
     for(const el of document.querySelectorAll('.js-price'))el.textContent=money(cfg.price);
@@ -671,18 +740,20 @@ function showFail(p){
     $('kp').textContent=cfg.kaspiPhoneDisplay||cfg.kaspiPhone||'—';
     $('kpCopy').hidden=!cfg.kaspiPhone;
     if(cfg.hasQr){$('qrImg').src='/kaspi-qr.png';$('qr').hidden=false}
-    access=!!me.data.access;link=me.data.link||'';
+    access=!!me.data.access;link=me.data.link||'';expiresAt=me.data.expiresAt||null;
     document.body.classList.toggle('has-acc',access);
     for(const i of document.querySelectorAll('.js-link'))i.value=link;
-    render();
+    applyLang();
   }catch{
-    $('fInfo').textContent='Жүктеу мүмкін болмады. Бетті жаңартып көріңіз.';return;
+    $('fInfo').textContent=t('load_fail');return;
   }
   const u=new URL(location.href),sp=u.searchParams;
   const a=sp.get('access'),pay=sp.get('pay');
   if(a||pay){sp.delete('access');sp.delete('pay');history.replaceState(null,'',u.pathname+(sp.toString()?'?'+sp:'')+u.hash)}
-  if(access){store.del('sa_pending');if(a==='ok')say('Қолжетімділік ашылды ✓');return}
-  if(a==='bad')say('Сілтеме жарамсыз немесе ескірген');
+  await introDone;
+  if(access){store.del('sa_pending');if(a==='ok')say(t('t_ok'));return}
+  if(a==='bad')say(t('t_bad'));
+  if(a==='expired'||me.data.expired)say(t('t_exp'));
   const it=pay==='view'||pay==='download'?{act:'download'}:null;
   if(store.get('sa_pending')){openPay(it);startPoll();return}
   if(it)openPay(it);
@@ -718,7 +789,8 @@ function showFail(p){
       jewel:z>.9&&Math.random()<.5};
   }
   function size(){
-    const nw=innerWidth,nh=innerHeight,widthChanged=nw!==w;
+    const box=c.parentNode,nw=box.clientWidth||innerWidth,nh=Math.max(box.clientHeight||0,innerHeight),widthChanged=nw!==w;
+    if(!widthChanged&&nh<=h&&ps.length)return; // скролл на телефоне меняет только высоту — фон не пересчитываем
     dpr=Math.min(devicePixelRatio||1,2);w=nw;h=nh;
     c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);
     if(widthChanged||!ps.length){const n=Math.round(Math.min(90,Math.max(50,w*h/11000)));ps=Array.from({length:n},()=>mk(true))}

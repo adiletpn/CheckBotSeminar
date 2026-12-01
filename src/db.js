@@ -76,8 +76,12 @@ function openDb(dataDir) {
     unnotifiedOrders: db.prepare("SELECT * FROM orders WHERE status = 'pending' AND notified_at IS NULL ORDER BY id"),
     unnotifiedRestores: db.prepare("SELECT * FROM restores WHERE status = 'pending' AND notified_at IS NULL ORDER BY id"),
 
-    tokenValid: db.prepare(`SELECT 1 FROM orders WHERE token = @t AND status = 'paid'
-                            UNION ALL SELECT 1 FROM restores WHERE token = @t AND status = 'approved' LIMIT 1`),
+    // начало доступа: дата подтверждения оплаты (для восстановления без оплаты — дата одобрения)
+    tokenStart: db.prepare(`SELECT MAX(start) AS start FROM (
+                              SELECT confirmed_at AS start FROM orders WHERE token = @t AND status = 'paid'
+                              UNION ALL
+                              SELECT COALESCE(o.confirmed_at, r.resolved_at) AS start FROM restores r LEFT JOIN orders o ON o.id = r.order_id
+                               WHERE r.token = @t AND r.status = 'approved')`),
   };
 
   return {
@@ -145,7 +149,16 @@ function openDb(dataDir) {
       return n;
     }),
 
-    isTokenValid: (t) => typeof t === 'string' && /^[a-f0-9]{64}$/.test(t) && !!q.tokenValid.get({ t }),
+    /** Доступ по токену: { valid, expired, start, expiresAt }. days = 0 — бессрочно. */
+    tokenInfo: (t, days = 0) => {
+      if (typeof t !== 'string' || !/^[a-f0-9]{64}$/.test(t)) return { valid: false };
+      const start = q.tokenStart.get({ t })?.start;
+      if (!start) return { valid: false };
+      if (!days) return { valid: true, start, expiresAt: null };
+      const expiresAt = new Date(new Date(start).getTime() + days * 86400000).toISOString();
+      const expired = Date.now() >= new Date(expiresAt).getTime();
+      return { valid: !expired, expired, start, expiresAt };
+    },
   };
 }
 

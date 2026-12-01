@@ -12,6 +12,7 @@ function createTelegram({ config, db, botOptions, log = console }) {
     new Intl.DateTimeFormat('ru-RU', { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
       .format(iso ? new Date(iso) : new Date())
       .replace(',', '');
+  const fmtDate = (d) => new Intl.DateTimeFormat('ru-RU', { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
   const dayKey = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
   const statusLabel = { pending: '⏳ күтуде', paid: '✅ расталды', rejected: '❌ бас тартылды' };
 
@@ -27,7 +28,10 @@ function createTelegram({ config, db, botOptions, log = console }) {
     ];
     const prev = db.findPaidByPhone(o.phone);
     if (prev && prev.id !== o.id) lines.push('', `ℹ️ Бұл нөмір бұрын төлеген: #${prev.id} (${fmtTime(prev.confirmed_at)})`);
-    if (o.status === 'paid') lines.push('', `<b>Расталды ✅ (${fmtTime(o.confirmed_at)})</b>`);
+    if (o.status === 'paid') {
+      lines.push('', `<b>Расталды ✅ (${fmtTime(o.confirmed_at)})</b>`);
+      if (config.accessDays) lines.push(`⏳ Қолжетімділік: ${fmtDate(new Date(new Date(o.confirmed_at).getTime() + config.accessDays * 86400000))} дейін (${config.accessDays} күн)`);
+    }
     if (o.status === 'rejected') lines.push('', `<b>Бас тартылды ❌ (${fmtTime(o.rejected_at)})</b>`);
     return lines.join('\n');
   }

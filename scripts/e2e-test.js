@@ -236,7 +236,7 @@ async function step(name, fn) {
       assert.ok(sc, 'cookie set');
       assert.match(sc, /HttpOnly/i);
       assert.match(sc, /SameSite=Lax/i);
-      assert.match(sc, /Max-Age=31536000/);
+      assert.match(sc, /Max-Age=25919\d\d|Max-Age=2592000/); // 30 дней
       assert.match(user.jar[COOKIE], /^[a-f0-9]{64}$/);
       assert.equal(d.link, `${base}/access/${user.jar[COOKIE]}`);
       link = d.link;
@@ -302,6 +302,27 @@ async function step(name, fn) {
       assert.equal((await other.req('/api/download/all')).status, 200);
       const bad = await client().req('/access/' + 'b'.repeat(64));
       assert.equal(bad.headers.get('location'), '/?access=bad');
+    });
+
+    await step('доступ на 30 дней: дата окончания видна; после 30 дней файлы и ссылка закрываются', async () => {
+      const me = await (await user.req('/api/me')).json();
+      const days = (new Date(me.expiresAt) - Date.now()) / 86400000;
+      assert.ok(days > 29.9 && days <= 30, String(days));
+      const o = db.getOrder(order.orderNo);
+      const back = (iso) => db.raw.prepare('UPDATE orders SET confirmed_at = ? WHERE id = ?').run(iso, o.id);
+      back(new Date(Date.now() - 31 * 86400000).toISOString()); // «прошёл месяц»
+      try {
+        const m2 = await (await user.req('/api/me')).json();
+        assert.equal(m2.access, false);
+        assert.equal(m2.expired, true);
+        assert.equal((await user.req('/api/download/all')).status, 401);
+        const r = await client().req('/access/' + user.jar[COOKIE]);
+        assert.equal(r.headers.get('location'), '/?access=expired');
+        assert.equal((await (await user.req(`/api/orders/${order.orderId}/status`)).json()).status, 'expired');
+      } finally {
+        back(o.confirmed_at);
+      }
+      assert.equal((await user.req('/api/download/all')).status, 200);
     });
 
     await step('отклонение заявки: «❌ Бас тарту» → rejected, без доступа', async () => {
