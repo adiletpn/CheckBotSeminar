@@ -20,6 +20,7 @@ d.classList.add(pending?'enter':'intro-on');if(pending)setTimeout(function(){d.c
    Тёмная тема по умолчанию, светлая (ivory) — по переключателю.
    ============================================================ */
 :root{
+  --badge-bg:rgba(20,21,26,.6);
   --bg:#0A0B0E;--glow:rgba(229,209,176,.09);
   --text:#F8FAFC;--muted:#94A3B8;--faint:#64748B;--old:#64748B;
   --gold:#E5D1B0;--gold-2:#C5A880;--gold-soft:rgba(229,209,176,.1);--gold-line:rgba(229,209,176,.2);
@@ -33,14 +34,15 @@ d.classList.add(pending?'enter':'intro-on');if(pending)setTimeout(function(){d.c
   --sans:"Onest",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   color-scheme:dark}
 :root[data-theme=light]{
-  --bg:#E9E4D9;--glow:rgba(197,168,128,.26);
+  --badge-bg:rgba(255,255,255,.55);
+  --bg:#E9E4D9;--glow:rgba(196,150,80,.34);
   --text:#16171C;--muted:#575E6B;--faint:#858A95;--old:#858A95;
   --gold:#86683D;--gold-2:#A98A56;--gold-soft:rgba(134,104,61,.1);--gold-line:rgba(134,104,61,.28);
   --glass:rgba(244,240,232,.78);--glass-2:rgba(22,23,28,.045);--glass-3:rgba(22,23,28,.08);
   --line:rgba(22,23,28,.1);--line-2:rgba(22,23,28,.18);
   --sheet:#EFEBE3;--field:rgba(22,23,28,.045);
   --ok:#3F7A4A;--ok-soft:rgba(63,122,74,.1);--err:#A3412F;--err-soft:rgba(163,65,47,.09);
-  --star:#A98A56;
+  --star:#7E5E2C;
   --shadow-lg:0 40px 100px -30px rgba(60,45,20,.4);
   color-scheme:light}
 
@@ -65,6 +67,8 @@ svg{flex:none}
 .spk svg,.jewel svg{display:block;width:100%;height:100%}
 @keyframes tw{50%{opacity:.04}}
 @keyframes fl{50%{transform:translateY(-8px);opacity:.12}}
+:root[data-theme=light] .jewel{filter:none;opacity:.85}
+:root[data-theme=light] .in-j{filter:none}
 .jewel{position:absolute;width:18px;height:24px;color:var(--star);opacity:.6;pointer-events:none;animation:gl 6s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(229,209,176,.45))}
 @keyframes gl{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:.25;transform:scale(.82)}}
 
@@ -92,7 +96,7 @@ body.has-acc .acc{display:inline-flex}
 /* ---------- первый экран ---------- */
 main{flex:1}
 .hero{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(40px,8vh,72px)}
-.badge{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--gold-line);background:rgba(20,21,26,.6);color:var(--gold);font:500 12.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;position:relative}
+.badge{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--gold-line);background:var(--badge-bg);color:var(--gold);font:500 12.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;position:relative}
 .badge .jewel{left:-22px;top:-16px}
 h1{position:relative;margin-top:24px;font-weight:600;font-size:clamp(28px,8.4vw,36px);line-height:1.1;letter-spacing:-.03em}
 h1>span{display:block;white-space:nowrap}
@@ -942,7 +946,7 @@ if(/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Line\/|; wv\)/
   let w=0,h=0,dpr=1,ps=[],raf=0,rgb='229,209,176',boost=1,dot,last=0,lastDraw=0,scrolling=false,st;
   function theme(){
     const light=document.documentElement.dataset.theme==='light';
-    rgb=light?'169,138,86':'229,209,176';boost=light?1.25:1;
+    rgb=light?'128,94,44':'229,209,176';boost=light?1.7:1;
     dot=document.createElement('canvas');dot.width=dot.height=48;
     const g=dot.getContext('2d'),r=g.createRadialGradient(24,24,0,24,24,24);
     r.addColorStop(0,`rgba(${rgb},1)`);r.addColorStop(.18,`rgba(${rgb},.85)`);r.addColorStop(.45,`rgba(${rgb},.18)`);r.addColorStop(1,`rgba(${rgb},0)`);
