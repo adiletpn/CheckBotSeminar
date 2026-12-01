@@ -10,6 +10,8 @@ const { normalizePhone } = require('./phone');
 const { createMaterials } = require('./materials');
 
 const COOKIE = 'sa_access';
+// в браузере открываем только безопасные типы; остальное (html, svg, …) — только скачиванием
+const VIEWABLE = new Set(['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp']);
 const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
 function humanSize(bytes) {
@@ -68,12 +70,19 @@ function createApp({ config, db, telegram, materials, log = console }) {
   app.get('/api/materials', noStore, (req, res) => {
     const files = materials.list();
     const total = files.reduce((n, f) => n + f.size, 0);
+    const paid = hasAccess(req);
     res.json({
       title: materials.title,
       count: files.length,
       size: files.length ? humanSize(total) : '',
-      // названия файлов внутри папки показываем только после оплаты
-      files: hasAccess(req) ? files.map((f) => ({ id: f.id, name: f.name, ext: f.ext, size: humanSize(f.size) })) : [],
+      // названия и размеры подпапок видны всем (что внутри), названия файлов — только после оплаты
+      folders: materials.folders().map((g) => ({
+        id: g.id,
+        name: g.name,
+        count: g.count,
+        size: humanSize(g.size),
+        files: paid ? g.files.map((f) => ({ id: f.id, name: f.name, ext: f.ext, size: humanSize(f.size), view: VIEWABLE.has(f.ext) })) : [],
+      })),
     });
   });
 
@@ -157,16 +166,22 @@ function createApp({ config, db, telegram, materials, log = console }) {
     });
   }
 
-  // вся папка одним ZIP
-  app.get('/api/download/all', async (req, res, next) => {
+  async function sendZip(req, res, next, folderId) {
     if (!hasAccess(req)) return denied(req, res, 'download');
     try {
-      const { path: zipPath, files } = await materials.zip();
-      if (!files.length) return notFound(res);
-      send(res, zipPath, `${materials.title}.zip`, 'attachment');
+      const z = await materials.zip(folderId);
+      if (!z || !z.files.length) return notFound(res);
+      send(res, z.path, z.name, 'attachment');
     } catch (e) {
       next(e);
     }
+  }
+  // вся папка одним ZIP
+  app.get('/api/download/all', (req, res, next) => sendZip(req, res, next));
+  // одна подпапка одним ZIP
+  app.get('/api/download/folder/:folderId', (req, res, next) => {
+    if (!/^[a-f0-9]{12}$/.test(req.params.folderId)) return notFound(res);
+    sendZip(req, res, next, req.params.folderId);
   });
 
   // отдельные файлы: id только из списка файлов папки (белый список), никаких путей от пользователя
@@ -175,7 +190,7 @@ function createApp({ config, db, telegram, materials, log = console }) {
       const f = /^[a-f0-9]{12}$/.test(req.params.fileId) ? materials.get(req.params.fileId) : null;
       if (!f) return notFound(res);
       if (!hasAccess(req)) return denied(req, res, 'view');
-      send(res, f.path, f.name, disposition);
+      send(res, f.path, f.name, disposition === 'inline' && VIEWABLE.has(f.ext) ? 'inline' : 'attachment');
     };
   }
   app.get('/api/download/:fileId', sendOne('attachment'));

@@ -20,8 +20,16 @@ const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'seminar-e2e-'));
 // папка с материалами для теста: 5 демо-PDF
 const matDir = path.join(dataDir, 'materials');
 fs.mkdirSync(matDir);
-for (const f of fs.readdirSync(path.join(__dirname, 'fixtures'))) fs.copyFileSync(path.join(__dirname, 'fixtures', f), path.join(matDir, f));
+// структура как у настоящей папки: файлы в корне + подпапка
+const SUB = 'Слайдтар';
+fs.mkdirSync(path.join(matDir, SUB));
+for (const f of fs.readdirSync(path.join(__dirname, 'fixtures'))) {
+  const inSub = ['kiberbulling.pdf', 'trening.pdf', 'zhadnama.pdf'].includes(f);
+  fs.copyFileSync(path.join(__dirname, 'fixtures', f), path.join(matDir, inSub ? SUB : '', f));
+}
+fs.writeFileSync(path.join(matDir, SUB, 'evil.html'), '<script>alert(1)</script>'); // html нельзя открывать inline
 fs.writeFileSync(path.join(matDir, '.DS_Store'), 'junk'); // скрытые файлы не должны попадать в список
+fs.writeFileSync(path.join(matDir, SUB, '.DS_Store'), 'junk');
 const fid = (name) => crypto.createHash('sha1').update(name).digest('hex').slice(0, 12);
 const BAY = fid('bayandama.pdf'), BAG = fid('baghdarlama.pdf');
 
@@ -111,10 +119,11 @@ async function step(name, fn) {
       assert.equal(r.status, 200);
       assert.match(await r.text(), /Ару Базарбаевнаның материалдары/);
       const m = await (await user.req('/api/materials')).json();
-      assert.equal(m.count, 5);
+      assert.equal(m.count, 6);
       assert.equal(m.title, 'Семинар материалдары');
       assert.match(m.size, /КБ/);
-      assert.deepEqual(m.files, []); // без оплаты содержимое папки не раскрывается
+      // без оплаты видно только подпапки и их размер, но не файлы
+      assert.deepEqual(m.folders.map((g) => [g.name, g.count, g.files.length]), [[SUB, 4, 0], ['', 2, 0]]);
       const c = await (await user.req('/api/config')).json();
       assert.equal(c.price, 666);
       assert.equal(c.kaspiPhoneDisplay, '+7 (700) 123-45-67');
@@ -235,19 +244,42 @@ async function step(name, fn) {
       assert.equal(me.access, true);
     });
 
-    await step('после оплаты: список файлов, ZIP всей папки, отдельный файл и просмотр', async () => {
+    await step('после оплаты: подпапки с файлами, ZIP всей папки и подпапки, отдельный файл, просмотр', async () => {
       const m = await (await user.req('/api/materials')).json();
-      assert.deepEqual(m.files.map((f) => f.name), ['baghdarlama.pdf', 'bayandama.pdf', 'kiberbulling.pdf', 'trening.pdf', 'zhadnama.pdf']);
+      const sub = m.folders.find((g) => g.name === SUB);
+      const root = m.folders.find((g) => g.name === '');
+      assert.deepEqual(sub.files.map((f) => f.name), ['evil.html', 'kiberbulling.pdf', 'trening.pdf', 'zhadnama.pdf']);
+      assert.deepEqual(root.files.map((f) => f.name), ['baghdarlama.pdf', 'bayandama.pdf']);
+      assert.equal(sub.files.find((f) => f.name === 'evil.html').view, false);
+      assert.equal(root.files[0].view, true);
+
       const z = await user.req('/api/download/all');
       assert.equal(z.status, 200);
       assert.match(z.headers.get('content-type'), /application\/zip/);
       assert.match(z.headers.get('content-disposition'), /^attachment;.*filename\*=UTF-8''%D0%A1%D0%B5%D0%BC/); // «Семинар материалдары.zip»
       const zip = Buffer.from(await z.arrayBuffer());
       assert.equal(zip.subarray(0, 4).toString('hex'), '504b0304');
-      for (const f of m.files) assert.ok(zip.includes(Buffer.from('Семинар материалдары/' + f.name)), f.name);
+      for (const f of root.files) assert.ok(zip.includes(Buffer.from(`Семинар материалдары/${f.name}`)), f.name);
+      for (const f of sub.files) assert.ok(zip.includes(Buffer.from(`Семинар материалдары/${SUB}/${f.name}`)), f.name);
       assert.ok(!zip.includes(Buffer.from('.DS_Store')));
       const z2 = await user.req('/api/download/all'); // второй раз — из кеша, тот же архив
       assert.deepEqual(Buffer.from(await z2.arrayBuffer()), zip);
+
+      // ZIP одной подпапки
+      assert.equal((await anon.req(`/api/download/folder/${sub.id}`)).status, 401);
+      const zs = await user.req(`/api/download/folder/${sub.id}`);
+      assert.equal(zs.status, 200);
+      assert.match(zs.headers.get('content-disposition'), /filename\*=UTF-8''%D0%A1%D0%BB%D0%B0%D0%B9%D0%B4/); // «Слайдтар.zip»
+      const zsb = Buffer.from(await zs.arrayBuffer());
+      assert.ok(zsb.includes(Buffer.from(`${SUB}/trening.pdf`)));
+      assert.ok(!zsb.includes(Buffer.from('bayandama.pdf')));
+      assert.equal((await user.req('/api/download/folder/0123456789ab')).status, 404);
+      assert.equal((await user.req('/api/download/folder/..%2F..')).status, 404);
+
+      // html не открывается в браузере, только скачивается
+      const evil = await user.req(`/api/view/${fid(SUB + '/evil.html')}`);
+      assert.equal(evil.status, 200);
+      assert.match(evil.headers.get('content-disposition'), /^attachment;/);
 
       const r = await user.req(`/api/download/${BAY}`);
       assert.equal(r.status, 200);
@@ -297,7 +329,7 @@ async function step(name, fn) {
       const d = await (await fresh.req(`/api/restore/${rs.restoreId}/status`)).json();
       assert.equal(d.status, 'paid');
       assert.equal(fresh.jar[COOKIE], user.jar[COOKIE]);
-      assert.equal((await fresh.req(`/api/download/${fid('trening.pdf')}`)).status, 200);
+      assert.equal((await fresh.req(`/api/download/${fid(SUB + '/trening.pdf')}`)).status, 200);
     });
 
     await step('восстановление по номеру без оплаты: админ видит предупреждение, может отклонить', async () => {
@@ -349,16 +381,22 @@ async function step(name, fn) {
       try {
         const m = await (await fetch(b + '/api/materials', auth)).json();
         console.log(`      «${m.title}»: ${m.count} файл · ${m.size}`);
+        for (const g of m.folders) console.log(`        ${g.name || '(корень)'}: ${g.count} файл · ${g.size}`);
         assert.equal((await fetch(`${b}/api/download/all`)).status, 401);
-        const z = await fetch(`${b}/api/download/all`, auth);
-        assert.equal(z.status, 200);
-        const zip = Buffer.from(await z.arrayBuffer());
-        for (const f of m.files) {
-          assert.ok(zip.includes(Buffer.from(f.name)), f.name);
+        // по одному файлу из каждой подпапки (без скачивания всех 485 МБ)
+        for (const g of m.folders) {
+          const f = [...g.files].sort((x, y) => parseFloat(x.size) - parseFloat(y.size))[0];
           const r = await fetch(`${b}/api/download/${f.id}`, auth);
           assert.equal(r.status, 200, f.name);
-          console.log(`      ${f.name} — ${f.size} · ${r.headers.get('content-type')}`);
+          await r.arrayBuffer();
         }
+        // ZIP самой маленькой подпапки
+        const small = m.folders.filter((g) => g.name).sort((x, y) => x.count - y.count)[0];
+        const zr = await fetch(`${b}/api/download/folder/${small.id}`, auth);
+        assert.equal(zr.status, 200);
+        const zb = Buffer.from(await zr.arrayBuffer());
+        assert.equal(zb.subarray(0, 4).toString('hex'), '504b0304');
+        console.log(`      ZIP «${small.name}»: ${(zb.length / 1048576).toFixed(1)} МБ`);
       } finally {
         s3.close();
       }

@@ -126,13 +126,17 @@ h1{margin-top:18px;font-weight:700;font-size:clamp(34px,8.6vw,58px);line-height:
 .b-sec{background:var(--btn-2);color:var(--text)}
 .b-sec:hover{background:var(--btn-2h)}
 .btn .lk{width:14px;height:14px;opacity:.6}
+.btn .sz{font-weight:500;opacity:.6}
 .sm{min-height:38px;padding:0 13px;font-size:14px;border-radius:11px}
-.flist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.flist[hidden]{display:none}
-.flist li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.flist li:last-child{border-bottom:0;padding-bottom:2px}
+.inside{display:flex;flex-wrap:wrap;gap:6px}
+.inside span{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:9px;background:var(--btn-2);font:500 12.5px var(--sans);color:var(--text);max-width:100%}
+.inside span b{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.inside span svg{width:13px;height:13px;color:var(--accent)}
+.inside span em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ins-h{margin:0 0 8px;font-size:12.5px;color:var(--faint)}
 .ext{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font:700 9.5px var(--sans);letter-spacing:.03em;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
-.fn{flex:1;font-size:15px;line-height:1.3;word-break:break-word}
+.fn{flex:1;font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}
+.fn span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .fn small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 .fa{display:flex;gap:6px;flex:none}
 .empty{text-align:center;color:var(--muted);padding:6px 0}
@@ -241,7 +245,7 @@ dialog.md[open]{animation:mdIn .24s cubic-bezier(.2,.8,.2,1)}
   .md-x{top:22px}
   .md h2{font-size:24px}
 }
-@media(max-width:380px){body.has-acc .brand span{display:none}}
+@media(max-width:440px){body.has-acc .brand>span:last-child{display:none}}
 @media(prefers-reduced-motion:reduce){.starfield>div,.spark,.promo i,.wait i,.wait span,.dots::after,dialog.md[open],.view.on,.ico.ok path{animation:none}.wait i{opacity:.4}.ico.ok path{stroke-dashoffset:0}.btn,.toast{transition:none}}
 </style>
 </head>
@@ -276,14 +280,11 @@ dialog.md[open]{animation:mdIn .24s cubic-bezier(.2,.8,.2,1)}
 
   <article class="folder" id="mat">
     <div class="fh">
-      <span class="fic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></span>
+      <span class="fic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5"/><path d="M11 3v2m0 2v2m0 2v2"/><rect x="9.5" y="13" width="3" height="4" rx="1"/></svg></span>
       <div><h2 id="fTitle">Семинар материалдары</h2><p class="fm"><span id="fInfo">Жүктелуде…</span><span class="st" id="fSt"></span></p></div>
     </div>
-    <div class="acts">
-      <button class="btn b-sec" type="button" id="bOpen">Ашу</button>
-      <a class="btn b-main" id="bDl" href="/api/download/all">Жүктеу</a>
-    </div>
-    <ul class="flist" id="flist" hidden></ul>
+    <div><p class="ins-h">Архив ішінде</p><div class="inside" id="inside"></div></div>
+    <a class="btn b-main" id="bDl" href="/api/download/all">Жүктеу</a>
   </article>
 
   <ul class="perks" id="hint">
@@ -352,7 +353,7 @@ dialog.md[open]{animation:mdIn .24s cubic-bezier(.2,.8,.2,1)}
   <section class="view c" data-v="ok">
     <div class="ico ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <h2 id="oT">Төлем расталды!</h2>
-    <p class="sub">Папка ашылды — «Ашу» мен «Жүктеу» енді бірден жұмыс істейді.</p>
+    <p class="sub">Енді «Жүктеу» батырмасы барлық материалды бір архивпен бірден жүктейді.</p>
     <div class="stack">
       <div class="box">
         <h3>Жеке сілтемеңіз</h3>
@@ -361,7 +362,7 @@ dialog.md[open]{animation:mdIn .24s cubic-bezier(.2,.8,.2,1)}
         <p>Басқа құрылғыда немесе браузер тазартылғаннан кейін осы сілтеме арқылы ашасыз. Ешкімге бермеңіз.</p>
       </div>
       <button class="btn b-main" type="button" id="oGo" hidden></button>
-      <button class="btn b-sec" type="button" data-close data-to-mat>Папкаға өту</button>
+      <button class="btn b-sec" type="button" data-close data-to-mat>Жабу</button>
     </div>
   </section>
 
@@ -413,10 +414,12 @@ const col={pdf:'#e5484d',doc:'#3e7bfa',docx:'#3e7bfa',ppt:'#f0782d',pptx:'#f0782
 const icon=e=>`<span class="ext" style="--c:${col[e]||'#8a90a0'}">${esc(e.toUpperCase().slice(0,4))}</span>`;
 const viewable=e=>['pdf','png','jpg','jpeg'].includes(e);
 const lock='<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/><rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor"/></svg>';
+const dirIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>';
+const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 const dlIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg>';
-const toast=$('toast'),md=$('md'),flist=$('flist');
+const toast=$('toast'),md=$('md');
 
-let folder={title:'',count:0,size:'',files:[]},cfg={price:999,oldPrice:0,kaspiPhone:'',kaspiPhoneDisplay:'',hasQr:false,supportContact:''},access=false,link='',intent=null;
+let folder={title:'',count:0,size:'',folders:[]},cfg={price:999,oldPrice:0,kaspiPhone:'',kaspiPhoneDisplay:'',hasQr:false,supportContact:''},access=false,link='',intent=null;
 const money=n=>Number(n).toLocaleString('ru-RU').replace(/\s/g,' ')+' ₸';
 
 let tt;const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2600)};
@@ -441,21 +444,17 @@ mq.addEventListener?.('change',paintBar);paintBar();
 /* ---------- папка ---------- */
 function render(){
   if(folder.title)$('fTitle').textContent=folder.title;
-  $('fInfo').textContent=folder.count?`${folder.count} файл · ${folder.size}`:'Папка әзірге бос';
+  $('fInfo').textContent=folder.count?`ZIP · ${folder.count} файл`:'Әзірге бос';
   const st=$('fSt');
   st.className='st'+(access?' ok':'');
   st.innerHTML=access?'✓ Ашық':lock.replace('class="lk"','')+'Жабық';
-  $('bOpen').innerHTML=(access?'':lock)+(flist.hidden?'Ашу':'Жабу');
-  $('bDl').innerHTML=(access?dlIco:lock)+'Жүктеу';
+  $('bDl').innerHTML=(access?dlIco:lock)+'Жүктеу'+(folder.size?` <span class="sz">· ${esc(folder.size)}</span>`:'');
   $('hint').hidden=access;
   $('offer').classList.toggle('done',access);
-  flist.innerHTML=folder.files.map(f=>`<li>${icon(f.ext)}<div class="fn">${esc(f.name)}<small>${esc(f.size)}</small></div><div class="fa">${viewable(f.ext)?`<a class="btn b-sec sm" href="/api/view/${esc(f.id)}" target="_blank" rel="noopener">Ашу</a>`:''}<a class="btn b-main sm" href="/api/download/${esc(f.id)}" aria-label="Жүктеу: ${esc(f.name)}">${dlIco}</a></div></li>`).join('')||'<li class="empty">Файлдар жоқ</li>';
+  $('inside').innerHTML=folder.folders.map(g=>`<span>${dirIco}<em>${esc(g.name||'Басқа файлдар')}</em><b>${g.count}</b></span>`).join('');
 }
 async function loadFolder(){const m=await api('/api/materials');if(m.ok)folder=m.data;return m.ok}
-function openFolder(show){flist.hidden=!show;render();if(show)setTimeout(()=>flist.scrollIntoView({behavior:'smooth',block:'nearest'}),50)}
-$('bOpen').addEventListener('click',()=>{if(!access){openPay({act:'view'});return}openFolder(flist.hidden)});
 $('bDl').addEventListener('click',e=>{if(!access){e.preventDefault();openPay({act:'download'});return}say('Жүктелуде…')});
-flist.addEventListener('click',e=>{if(e.target.closest('a[href^="/api/download/"]'))say('Жүктелуде…')});
 async function setAccess(v,l){
   const was=access;access=!!v;if(l)link=l;
   document.body.classList.toggle('has-acc',access);
@@ -465,8 +464,7 @@ async function setAccess(v,l){
 }
 function runIntent(it){
   if(!it)return;
-  if(it.act==='view')openFolder(true);
-  else{location.href='/api/download/all';say('Жүктелуде…')}
+  location.href='/api/download/all';say('Жүктелуде…');
 }
 
 /* ---------- окно ---------- */
@@ -627,7 +625,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store.get
 function showOk(p){
   $('oT').textContent=p&&p.kind==='restore'?'Қолжетімділік қайтарылды!':'Төлем расталды!';
   const g=$('oGo');g.hidden=!intent;
-  if(intent){g.innerHTML=intent.act==='view'?'Папканы ашу':dlIco+'Папканы жүктеу';g.dataset.act=intent.act}
+  if(intent){g.innerHTML=dlIco+'Архивті жүктеу';g.dataset.act='download'}
   show('ok');
 }
 $('oGo').addEventListener('click',e=>{md.close();runIntent({act:e.currentTarget.dataset.act});intent=null});
@@ -673,7 +671,7 @@ function showFail(p){
   if(a||pay){sp.delete('access');sp.delete('pay');history.replaceState(null,'',u.pathname+(sp.toString()?'?'+sp:'')+u.hash)}
   if(access){store.del('sa_pending');if(a==='ok')say('Қолжетімділік ашылды ✓');return}
   if(a==='bad')say('Сілтеме жарамсыз немесе ескірген');
-  const it=pay==='view'||pay==='download'?{act:pay}:null;
+  const it=pay==='view'||pay==='download'?{act:'download'}:null;
   if(store.get('sa_pending')){openPay(it);startPoll();return}
   if(it)openPay(it);
 })();
