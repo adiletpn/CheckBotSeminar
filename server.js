@@ -12,6 +12,15 @@ const config = loadConfig();
 const db = openDb(config.dataDir);
 const telegram = createTelegram({ config, db });
 const materials = createMaterials({ dir: config.materialsDir, cacheDir: path.join(config.dataDir, 'cache'), title: config.folderTitle });
+// Разовый сброс заявок (RESET_DB_ONCE=<любая метка>): перед удалением — полная копия базы в DATA_DIR/backup-*.db
+const resetKey = (process.env.RESET_DB_ONCE || '').trim();
+if (resetKey && db.getMeta('reset_once') !== resetKey) {
+  const backup = path.join(config.dataDir, `backup-${new Date().toISOString().replace(/[:.]/g, '-')}.db`);
+  db.raw.exec(`VACUUM INTO '${backup.replace(/'/g, "''")}'`);
+  const n = db.resetAll();
+  db.setMeta('reset_once', resetKey);
+  console.log(`[db] разовый сброс: удалено записей ${n}, копия: ${backup}`);
+}
 const app = createApp({ config, db, telegram, materials });
 
 const server = app.listen(config.port, () => {
