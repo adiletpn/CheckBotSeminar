@@ -30,32 +30,33 @@
   --sans:"Onest",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   color-scheme:dark}
 :root[data-theme=light]{
-  --bg:#F6F3EC;--glow:rgba(197,168,128,.22);
-  --text:#121318;--muted:#5E6573;--faint:#8D93A0;--old:#8D93A0;
-  --gold:#8E6F43;--gold-2:#B8965F;--gold-soft:rgba(142,111,67,.09);--gold-line:rgba(142,111,67,.25);
-  --glass:rgba(255,255,255,.55);--glass-2:rgba(18,19,24,.04);--glass-3:rgba(18,19,24,.07);
-  --line:rgba(18,19,24,.09);--line-2:rgba(18,19,24,.16);
-  --sheet:#FBF9F5;--field:rgba(18,19,24,.035);
-  --ok:#3F7A4A;--ok-soft:rgba(63,122,74,.09);--err:#A3412F;--err-soft:rgba(163,65,47,.08);
-  --star:#B8965F;
-  --shadow-lg:0 40px 100px -30px rgba(60,45,20,.35);
+  --bg:#E9E4D9;--glow:rgba(197,168,128,.26);
+  --text:#16171C;--muted:#575E6B;--faint:#858A95;--old:#858A95;
+  --gold:#86683D;--gold-2:#A98A56;--gold-soft:rgba(134,104,61,.1);--gold-line:rgba(134,104,61,.28);
+  --glass:rgba(255,255,255,.28);--glass-2:rgba(22,23,28,.045);--glass-3:rgba(22,23,28,.08);
+  --line:rgba(22,23,28,.1);--line-2:rgba(22,23,28,.18);
+  --sheet:#EFEBE3;--field:rgba(22,23,28,.045);
+  --ok:#3F7A4A;--ok-soft:rgba(63,122,74,.1);--err:#A3412F;--err-soft:rgba(163,65,47,.09);
+  --star:#A98A56;
+  --shadow-lg:0 40px 100px -30px rgba(60,45,20,.4);
   color-scheme:light}
 
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
 html,body{margin:0}
-body{min-height:100dvh;display:flex;flex-direction:column;color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;background:var(--bg)}
+body{min-height:100dvh;display:flex;flex-direction:column;color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;background:transparent}
 a{color:inherit}
 button{font:inherit;color:inherit}
 ::selection{background:var(--gold-soft)}
 h1,h2,h3{margin:0;font-family:var(--display)}
 svg{flex:none}
 :focus-visible{outline:1.5px solid var(--gold);outline-offset:3px;border-radius:10px}
-.wrap{width:100%;max-width:1024px;margin:0 auto;padding-left:20px;padding-right:20px}
+.wrap{width:100%;max-width:460px;margin:0 auto;padding-left:20px;padding-right:20px}
 
 /* ---------- небо: шампань, ювелирная эстетика ---------- */
 .sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .sky .ambient{position:absolute;left:50%;top:min(30vh,300px);width:min(760px,130vw);height:420px;transform:translate(-50%,-50%);border-radius:50%;background:var(--glow);filter:blur(140px)}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%}
 .dust{position:absolute;border-radius:50%;background:var(--star);opacity:.15;animation:tw 9s ease-in-out infinite}
 .spk{position:absolute;color:var(--star);opacity:.25;animation:fl 12s ease-in-out infinite}
 .spk svg,.jewel svg{display:block;width:100%;height:100%}
@@ -83,20 +84,20 @@ body.has-acc .acc{display:inline-flex}
 
 /* ---------- первый экран ---------- */
 main{flex:1}
-.hero{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(40px,9vh,96px)}
+.hero{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(40px,8vh,72px)}
 .badge{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--gold-line);background:rgba(255,255,255,.03);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--gold);font:500 12.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;position:relative}
 .badge .jewel{left:-22px;top:-16px}
-h1{position:relative;margin-top:24px;font-weight:600;font-size:clamp(31px,8.4vw,60px);line-height:1.08;letter-spacing:-.03em}
+h1{position:relative;margin-top:24px;font-weight:600;font-size:clamp(28px,8.4vw,36px);line-height:1.1;letter-spacing:-.03em}
 h1 span{display:block;white-space:nowrap}
 h1 .jewel{right:-26px;top:-6px;animation-delay:-3s}
-.lead{margin:20px auto 0;max-width:34em;color:var(--muted);font-size:clamp(15px,2.2vw,17px);line-height:1.6;text-wrap:balance}
+.lead{margin:20px auto 0;max-width:34em;color:var(--muted);font-size:15px;line-height:1.6;text-wrap:balance}
 
 .offer{margin-top:clamp(30px,5vh,44px);display:flex;flex-direction:column;align-items:center;gap:20px;width:100%}
 .offer[hidden],.price[hidden]{display:none}
 .price{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 .price s{font:400 18px var(--sans);color:var(--old);text-decoration:line-through;text-decoration-thickness:1px}
 .price s[hidden]{display:none}
-.price b{font:500 clamp(30px,6vw,36px)/1 var(--display);letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums}
+.price b{font:500 34px/1 var(--display);letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums}
 .off{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:7px;background:var(--gold-soft);border:1px solid var(--gold-line);color:var(--gold);font:600 12px var(--sans);letter-spacing:.02em}
 .off:empty{display:none}
 .cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:min(100%,360px);height:56px;padding:0 28px;border-radius:16px;border:0;cursor:pointer;text-decoration:none;
@@ -252,7 +253,7 @@ dialog.md[open]{animation:mdIn .28s cubic-bezier(.2,.8,.2,1)}
 </style>
 </head>
 <body>
-<div class="sky" aria-hidden="true"><div class="ambient"></div><i class="dust" style="left:64.1%;top:61.8%;width:1px;height:1px;animation-delay:-6.6s"></i><i class="dust" style="left:33.7%;top:24.4%;width:1px;height:1px;animation-delay:-6.2s"></i><i class="dust" style="left:44.5%;top:89.1%;width:1.5px;height:1.5px;animation-delay:-7.7s"></i><i class="dust" style="left:91.5%;top:4.5%;width:1px;height:1px;animation-delay:-7.7s"></i><i class="dust" style="left:96.6%;top:71.3%;width:1px;height:1px;animation-delay:-7.6s"></i><i class="dust" style="left:17.2%;top:8.2%;width:1px;height:1px;animation-delay:-2.5s"></i><i class="dust" style="left:22.1%;top:19.9%;width:1px;height:1px;animation-delay:-2.1s"></i><i class="dust" style="left:14.6%;top:16.1%;width:1px;height:1px;animation-delay:-1.7s"></i><i class="dust" style="left:33.6%;top:91.3%;width:1px;height:1px;animation-delay:-7.4s"></i><i class="dust" style="left:67.9%;top:18.7%;width:1.5px;height:1.5px;animation-delay:-6.2s"></i><i class="dust" style="left:19.2%;top:44.2%;width:1px;height:1px;animation-delay:-1.8s"></i><i class="dust" style="left:72.1%;top:65.3%;width:1.5px;height:1.5px;animation-delay:-0.9s"></i><i class="dust" style="left:76.9%;top:49.4%;width:1.5px;height:1.5px;animation-delay:-1.0s"></i><i class="dust" style="left:61.1%;top:83.4%;width:1.5px;height:1.5px;animation-delay:-3.2s"></i><span class="spk" style="left:12%;top:18%;width:8px;height:8px;animation-delay:-2s"><svg viewBox="0 0 24 24"><path d="M12 0l1.6 10.4L24 12l-10.4 1.6L12 24l-1.6-10.4L0 12l10.4-1.6z" fill="currentColor"/></svg></span><span class="spk" style="left:86%;top:12%;width:8px;height:8px;animation-delay:-6s"><svg viewBox="0 0 24 24"><path d="M12 0l1.6 10.4L24 12l-10.4 1.6L12 24l-1.6-10.4L0 12l10.4-1.6z" fill="currentColor"/></svg></span><span class="spk" style="left:78%;top:58%;width:8px;height:8px;animation-delay:-9s"><svg viewBox="0 0 24 24"><path d="M12 0l1.6 10.4L24 12l-10.4 1.6L12 24l-1.6-10.4L0 12l10.4-1.6z" fill="currentColor"/></svg></span><span class="spk" style="left:9%;top:71%;width:8px;height:8px;animation-delay:-4s"><svg viewBox="0 0 24 24"><path d="M12 0l1.6 10.4L24 12l-10.4 1.6L12 24l-1.6-10.4L0 12l10.4-1.6z" fill="currentColor"/></svg></span></div>
+<div class="sky" aria-hidden="true"><div class="ambient"></div><canvas id="fx"></canvas></div>
 
 <header class="top wrap">
   <span class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1l1.7 9.3L23 12l-9.3 1.7L12 23l-1.7-9.3L1 12l9.3-1.7z" fill="currentColor"/></svg></span><span>Ару Базарбаевна</span></span>
@@ -439,7 +440,7 @@ const store={
 /* ---------- тема ---------- */
 const mq=matchMedia('(prefers-color-scheme: dark)');
 const curTheme=()=>document.documentElement.dataset.theme==='light'?'light':'dark';
-const paintBar=()=>{$('themeColor').content=curTheme()==='dark'?'#0A0B0E':'#F6F3EC'};
+const paintBar=()=>{$('themeColor').content=curTheme()==='dark'?'#0A0B0E':'#E9E4D9';window.__fxTheme&&window.__fxTheme()};
 $('tgl').addEventListener('click',()=>{const t=curTheme()==='dark'?'light':'dark';if(t==='light')document.documentElement.dataset.theme='light';else delete document.documentElement.dataset.theme;try{localStorage.setItem('sa_theme',t)}catch{}paintBar()});
 mq.addEventListener?.('change',paintBar);paintBar();
 
@@ -687,6 +688,61 @@ function showFail(p){
   if(it)openPay(it);
 })();
 }
+</script>
+
+<script>
+/* Небо: мягкие светящиеся частицы шампани на canvas — 3 глубины, плавное всплытие, мерцание, редкие ювелирные искры */
+(function(){
+  const c=document.getElementById('fx');if(!c||!c.getContext)return;
+  const x=c.getContext('2d');
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w=0,h=0,dpr=1,ps=[],raf=0,rgb='229,209,176',boost=1,dot;
+  function theme(){
+    const light=document.documentElement.dataset.theme==='light';
+    rgb=light?'169,138,86':'229,209,176';boost=light?1.25:1;
+    // спрайт мягкой точки (рисуем один раз — так быстрее, чем градиент на каждую частицу)
+    dot=document.createElement('canvas');dot.width=dot.height=64;
+    const g=dot.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
+    r.addColorStop(0,`rgba(${rgb},1)`);r.addColorStop(.18,`rgba(${rgb},.85)`);r.addColorStop(.45,`rgba(${rgb},.18)`);r.addColorStop(1,`rgba(${rgb},0)`);
+    g.fillStyle=r;g.fillRect(0,0,64,64);
+    if(still)frame(0);
+  }
+  window.__fxTheme=theme;
+  function mk(anyY){
+    const z=Math.random()**1.6;               // глубина: больше дальних, меньше ближних
+    return{x:Math.random()*w,y:anyY?Math.random()*h:h+20+Math.random()*40,z,
+      r:.7+z*2.3,                              // радиус ядра, px
+      vy:-(.05+z*.22),                         // всплытие, px/кадр
+      sw:.15+Math.random()*.5,sp:Math.random()*6.283,ss:.0004+Math.random()*.0008, // покачивание
+      a:.28+z*.6,tw:Math.random()*6.283,ts:.006+Math.random()*.014,               // мерцание
+      jewel:z>.9&&Math.random()<.5};
+  }
+  function size(){
+    const nw=innerWidth,nh=innerHeight,widthChanged=nw!==w;
+    dpr=Math.min(devicePixelRatio||1,2);w=nw;h=nh;
+    c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+    if(widthChanged||!ps.length){const n=Math.round(Math.min(90,Math.max(50,w*h/11000)));ps=Array.from({length:n},()=>mk(true))}
+    if(still)frame(0);
+  }
+  function frame(t){
+    x.clearRect(0,0,w,h);
+    for(const p of ps){
+      if(!still){p.y+=p.vy;p.sp+=p.ss*16;p.tw+=p.ts;if(p.y<-30)Object.assign(p,mk(false))}
+      const px=p.x+Math.sin(p.sp)*p.sw*12,al=Math.min(1,p.a*boost*(.55+.45*Math.sin(p.tw)));
+      const R=p.r*4;
+      x.globalAlpha=al;x.drawImage(dot,px-R,p.y-R,R*2,R*2);
+      if(p.jewel){ // тонкие длинные лучи
+        const L=p.r*7;x.globalAlpha=al*.7;x.strokeStyle=`rgba(${rgb},1)`;x.lineWidth=.6;
+        x.beginPath();x.moveTo(px-L,p.y);x.lineTo(px+L,p.y);x.moveTo(px,p.y-L*1.5);x.lineTo(px,p.y+L*1.5);x.stroke();
+      }
+    }
+    x.globalAlpha=1;
+    if(!still&&!document.hidden)raf=requestAnimationFrame(frame);
+  }
+  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(size,150)});
+  document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!document.hidden&&!still)raf=requestAnimationFrame(frame)});
+  theme();size();if(!still)raf=requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
