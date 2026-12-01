@@ -203,23 +203,6 @@ html.intro-on,html.intro-on body{overflow:hidden;height:100%;overscroll-behavior
 .inapp span{color:var(--muted)}
 .inapp .cp{align-self:center}
 
-/* ---------- тизер папки ---------- */
-.tz-k{margin:0 0 6px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
-.tz-pages{display:flex;justify-content:center;align-items:flex-end;gap:0;height:150px;margin:20px 0 6px}
-.tz-pg{position:relative;width:104px;height:140px;margin:0 -10px;border-radius:8px;overflow:hidden;background:#f3f1ec;border:1px solid var(--line-2);box-shadow:0 14px 30px -14px rgba(0,0,0,.7);transform:rotate(var(--r)) translateY(var(--y));transform-origin:50% 100%}
-.tz-pg img{width:100%;height:100%;object-fit:cover;object-position:top;filter:blur(1.6px) saturate(.85);transform:scale(1.06)}
-.tz-pg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(10,11,14,.35))}
-.tz-pg .tzl{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:grid;place-items:center;background:rgba(10,11,14,.72);color:var(--gold);z-index:1}
-.tz-pg .tzl svg{width:13px;height:13px;opacity:1}
-.tz-pg.ph{background:linear-gradient(180deg,var(--glass-3),var(--glass-2))}
-.tz-pg.ph::before{content:"";position:absolute;left:14px;right:14px;top:18px;height:70px;background:repeating-linear-gradient(180deg,var(--line-2) 0 3px,transparent 3px 10px)}
-.tz-files{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
-.tz-files li{display:flex;align-items:center;gap:11px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--text)}
-.tz-files li.more{color:var(--faint);justify-content:center;border-bottom:0}
-.tz-files .ex{flex:none;width:34px;height:20px;border-radius:5px;display:grid;place-items:center;font:600 9px var(--sans);letter-spacing:.04em;color:var(--gold);border:1px solid var(--gold-line)}
-.tz-files .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tz-skel{height:12px;border-radius:6px;background:var(--glass-3);margin:10px 0}
-
 /* ---------- момент разблокировки ---------- */
 .dirs .da{position:relative}
 .unlocking .dir .da{animation:pop .7s calc(var(--i,0) * 140ms + .25s) cubic-bezier(.2,.9,.3,1.4) both}
@@ -466,18 +449,6 @@ dialog.md[open]{animation:mdIn .28s cubic-bezier(.2,.8,.2,1)}
     </div>
   </section>
 
-  <!-- тизер папки -->
-  <section class="view" data-v="teaser">
-    <p class="tz-k"><span data-i="tz_k">Папка ішінде</span></p>
-    <h2 id="tzT"></h2>
-    <p class="sub" id="tzS"></p>
-    <div class="tz-pages" id="tzP" aria-hidden="true"></div>
-    <ul class="tz-files" id="tzF"></ul>
-    <div class="stack">
-      <button class="btn b-main" type="button" data-go="pay"><span data-i="tz_btn">Қолжетімділік алу</span> · <span class="js-price">1 000 ₸</span></button>
-    </div>
-  </section>
-
   <!-- отклонено -->
   <section class="view c" data-v="fail">
     <div class="ico no" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></div>
@@ -538,10 +509,10 @@ const store={
 
 
 /* ---------- язык: қазақша / русский ---------- */
-const RU_X={"ia_t":"Откройте сайт в браузере","ia_s":"Внутри приложения файлы могут не скачиваться. Скопируйте ссылку и вставьте её в Safari или Chrome.","ia_b":"Копировать","tz_k": "Внутри папки", "tz_btn": "Получить доступ"};
+const RU_X={"ia_t":"Откройте сайт в браузере","ia_s":"Внутри приложения файлы могут не скачиваться. Скопируйте ссылку и вставьте её в Safari или Chrome.","ia_b":"Копировать","_":""};
 const RU={"acc": "✓ Доступ открыт", "badge": "Материалы семинара", "lead": "Нормативные документы, приказы, методики, слайды и книги — полный сборник для педагога-психолога в одном архиве.", "note": "Успейте! Цена может вырасти в любой момент", "perk1": "Перевод через Kaspi", "perk2": "Открывается сразу", "perk3": "Оплата один раз", "m_t1": "Переведите через Kaspi", "m_s1": "Один платёж — и все материалы ваши.", "m_sum": "Сумма перевода", "m_num": "Номер Kaspi", "m_copy": "Копировать", "m_qr": "или отсканируйте QR", "m_sent": "Я перевёл(а)", "m_paid_before": "Я уже оплачивал(а)", "m_t2": "Последний шаг", "m_s2": "Укажите номер Kaspi, с которого был перевод — по нему мы проверим оплату.", "f_name": "Ваше имя", "f_phone": "Ваш номер в Kaspi", "pay_btn": "Я оплатил(а)", "back": "← Назад", "w_note": "Можно закрыть страницу — проверка продолжится, результат увидите при следующем входе.", "close": "Закрыть", "o_sub": "Теперь можно скачать каждую папку отдельно или всё одним архивом.", "o_wifi": "С мобильного интернета удобнее скачивать папки по одной, всё сразу — через Wi-Fi.", "f_t": "Оплата не найдена", "f_again": "Отправить снова", "r_t": "Восстановить доступ", "r_s": "Укажите номер Kaspi, который вводили при оплате — проверим и откроем доступ снова.", "r_btn": "Отправить запрос", "r_back": "← Вернуться к оплате", "how1": "<b>Kaspi</b> → Переводы → Клиенту Kaspi", "how2": "Вставьте номер и переведите <b class=\"js-price\"></b>", "how3": "Вернитесь сюда и нажмите <b>«Я перевёл(а)»</b>", "f_contact": "Если вы оплатили, свяжитесь:", "h1a": "Материалы", "h1b": "Ару Базарбаевны"};
 const D={"kk": {"folders": "{p} папка · {f} файл", "empty": "Әзірге бос", "loading": "Жүктелуде…", "load_fail": "Жүктеу мүмкін болмады. Бетті жаңартып көріңіз.", "open": "✓ Ашық", "closed": "Жабық", "dl_all": "Барлығын жүктеу", "get": "Қолжетімділік алу", "dl": "Жүктеу", "files": "{n} файл", "downloading": "Жүктелуде…", "copied": "Көшірілді ✓", "copy_manual": "Қолмен көшіріңіз", "e_phone_empty": "Телефон нөміріңізді жазыңыз", "e_phone_fmt": "Нөмір +7 (7XX) форматында болуы керек", "e_phone_short": "Нөмір толық емес: +7 (7XX) XXX-XX-XX", "e_name": "Аты-жөніңізді жазыңыз", "e_generic": "Қате шықты. Қайталап көріңіз.", "e_net": "Интернет байланысын тексеріп, қайталап көріңіз.", "e_rate": "Тым көп сұрау. 10 минуттан кейін қайталап көріңіз.", "sending": "Жіберілуде…", "pay_btn": "Төледім", "r_btn": "Сұрау жіберу", "w_order": "Төлем тексерілуде", "w_restore": "Сұрау тексерілуде", "wp_order": "Аударымды Kaspi-ден тексеріп жатырмыз. Әдетте бірнеше минут — расталған соң папка өздігінен ашылады.", "wp_restore": "Төлеміңізді тексеріп жатырмыз. Расталған соң папка осы жерде өздігінен ашылады.", "no_order": "Өтінім №", "no_restore": "Сұрау №", "ok_order": "Төлем расталды!", "ok_restore": "Қолжетімділік қайтарылды!", "to_folders": "Папкаларға өту", "fp_order": "Көрсетілген нөмірден аударым табылмады. Сома мен нөмірді тексеріп, қайталап көріңіз.", "fp_restore": "Бұл нөмір бойынша расталған төлем табылмады.", "fp_expired": "Қолжетімділік мерзімі ({d} күн) аяқталды.", "t_expired": "Мерзімі аяқталды", "term_before": "Қолжетімділік {per} беріледі", "per_month": "1 айға", "per_days": "{d} күнге", "term_after": "Қолжетімділік {date} дейін · {n} күн қалды", "term_until": "Қолжетімділік {date} дейін ашық", "t_ok": "Қолжетімділік ашылды ✓", "t_bad": "Сілтеме жарамсыз немесе ескірген", "t_exp": "Қолжетімділік мерзімі аяқталды", "folder_title": "Семинар материалдары", "contact": "Байланыс", "title": "Ару Базарбаевнаның материалдары"}, "ru": {"folders": "{p} {pw} · {f} {fw}", "empty": "Пока пусто", "loading": "Загрузка…", "load_fail": "Не удалось загрузить. Обновите страницу.", "open": "✓ Открыто", "closed": "Закрыто", "dl_all": "Скачать всё", "get": "Получить доступ", "dl": "Скачать", "files": "{n} {fw}", "downloading": "Загрузка…", "copied": "Скопировано ✓", "copy_manual": "Скопируйте вручную", "e_phone_empty": "Укажите номер телефона", "e_phone_fmt": "Номер должен быть в формате +7 (7XX)", "e_phone_short": "Номер неполный: +7 (7XX) XXX-XX-XX", "e_name": "Укажите ваше имя", "e_generic": "Произошла ошибка. Попробуйте снова.", "e_net": "Проверьте интернет и попробуйте снова.", "e_rate": "Слишком много запросов. Попробуйте через 10 минут.", "sending": "Отправка…", "pay_btn": "Я оплатил(а)", "r_btn": "Отправить запрос", "w_order": "Проверяем оплату", "w_restore": "Проверяем запрос", "wp_order": "Проверяем перевод в Kaspi. Обычно это несколько минут — после подтверждения материалы откроются сами.", "wp_restore": "Проверяем вашу оплату. После подтверждения доступ откроется на этом устройстве автоматически.", "no_order": "Заявка №", "no_restore": "Запрос №", "ok_order": "Оплата подтверждена!", "ok_restore": "Доступ восстановлен!", "to_folders": "Перейти к папкам", "fp_order": "Перевод с указанного номера не найден. Проверьте сумму и номер и попробуйте снова.", "fp_restore": "Подтверждённая оплата по этому номеру не найдена.", "fp_expired": "Срок доступа ({d} дн.) истёк.", "t_expired": "Срок истёк", "term_before": "Доступ открывается {per}", "per_month": "на 1 месяц", "per_days": "на {d} дн.", "term_after": "Доступ до {date} · осталось {n} {nw}", "term_until": "Доступ открыт до {date}", "t_ok": "Доступ открыт ✓", "t_bad": "Ссылка недействительна или устарела", "t_exp": "Срок доступа истёк", "folder_title": "Материалы семинара", "contact": "Связаться", "title": "Материалы Ару Базарбаевны"}};
-Object.assign(RU,RU_X);D.kk.tz_more='+ тағы {n} файл';D.ru.tz_more='и ещё {n} {fw}';
+Object.assign(RU,RU_X);
 const KK={};for(const el of document.querySelectorAll('[data-i]'))KK[el.dataset.i]=el.innerHTML;
 let lang=document.documentElement.lang==='ru'?'ru':'kk';
 const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
@@ -597,29 +568,7 @@ function render(){
 }
 async function loadFolder(){const m=await api('/api/materials');if(m.ok)folder=m.data;return m.ok}
 $('bDl').addEventListener('click',e=>{if(!access){e.preventDefault();openPay({act:'download'});return}say(t('downloading'))});
-$('dirs').addEventListener('click',e=>{const d=e.target.closest('.dir');if(!d)return;if(!access){openTeaser(d.dataset.g);return}say(t('downloading'))});
-const tzCache={};
-async function openTeaser(id){
-  intent={act:'download'};
-  const g=folder.folders.find(x=>x.id===id);
-  $('tzT').textContent=g?g.name:'';$('tzS').textContent=g?t('files',{n:g.count}):'';
-  $('tzP').innerHTML=[0,1,2].map(i=>`<div class="tz-pg ph" style="--r:${(i-1)*7}deg;--y:${i===1?'-8px':'0'}"></div>`).join('');
-  $('tzF').innerHTML='<li><div class="tz-skel" style="width:70%"></div></li><li><div class="tz-skel" style="width:55%"></div></li>';
-  show('teaser');
-  try{
-    const d=tzCache[id]||(tzCache[id]=(await api('/api/teaser/'+encodeURIComponent(id))).data);
-    if(!d||!d.files)return;
-    const pv=d.previews||[];
-    const n=Math.max(pv.length,2),start=pv.length===1?1:0;
-    $('tzP').innerHTML=Array.from({length:Math.min(3,Math.max(n,3))},(_,i)=>{const p=pv[i];const r=(i-1)*7;
-      return p?`<div class="tz-pg" style="--r:${r}deg;--y:${i===1?'-8px':'0'}"><img src="${esc(p.url)}" alt="" loading="lazy" decoding="async"><span class="tzl">${lock}</span></div>`
-              :`<div class="tz-pg ph" style="--r:${r}deg;--y:${i===1?'-8px':'0'}"><span class="tzl">${lock}</span></div>`}).join('');
-    const MAX=7,list=d.files.slice(0,MAX);
-    $('tzF').innerHTML=list.map(f=>`<li><span class="ex">${esc(f.ext.toUpperCase().slice(0,4))}</span><span class="nm">${esc(nice(f.name))}</span></li>`).join('')+
-      (d.files.length>MAX?`<li class="more">${t('tz_more',{n:d.files.length-MAX})}</li>`:'');
-  }catch{}
-}
-function nice(n){let x=n.replace(/\.[^.]{1,5}$/,'');if(!/\s/.test(x))x=x.replace(/[-_]+/g,' ');return x.replace(/\s+/g,' ').trim()||n}
+$('dirs').addEventListener('click',e=>{const d=e.target.closest('.dir');if(!d)return;if(!access){openPay({act:'download'});return}say(t('downloading'))});
 async function setAccess(v,l){
   const was=access;access=!!v;if(l)link=l;
   document.body.classList.toggle('has-acc',access);

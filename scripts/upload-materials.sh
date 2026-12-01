@@ -9,12 +9,10 @@ URL="${1:-${SITE_URL:-}}"
 TOKEN="${UPLOAD_TOKEN:-$(grep -E '^UPLOAD_TOKEN=' .env 2>/dev/null | cut -d= -f2-)}"
 [ -z "$TOKEN" ] && { echo "Нет UPLOAD_TOKEN в .env"; exit 1; }
 [ -d private/materials ] || { echo "Нет папки private/materials"; exit 1; }
-echo "Готовлю превью для тизера…"
-node scripts/make-previews.js || echo "(превью пропущены)"
 echo "Файлов: $(find private/materials -type f ! -name '.*' | wc -l | tr -d ' '), размер: $(du -sh private/materials | cut -f1)"
 echo "Загружаю на $URL …"
 # COPYFILE_DISABLE — чтобы macOS не добавлял служебные ._файлы
-COPYFILE_DISABLE=1 tar --exclude='.DS_Store' --exclude='._*' -cf - -C private/materials . \
+COPYFILE_DISABLE=1 tar --exclude='.DS_Store' --exclude='._*' --exclude='.previews' --no-xattrs -cf - -C private/materials . \
   | curl --fail-with-body -sS -T - -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/x-tar" \
          "${URL%/}/admin/materials"
 echo

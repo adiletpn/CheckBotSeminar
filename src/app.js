@@ -101,37 +101,6 @@ function createApp({ config, db, telegram, materials, log = console }) {
     });
   });
 
-  // ---------- тизер папки (виден всем): названия файлов + маленькие превью первых страниц ----------
-  const previewsDir = () => path.join(config.materialsDir, '.previews');
-  function previewIndex() {
-    try {
-      return JSON.parse(fs.readFileSync(path.join(previewsDir(), 'index.json'), 'utf8'));
-    } catch {
-      return {};
-    }
-  }
-  app.get('/api/teaser/:folderId', (req, res) => {
-    const id = String(req.params.folderId);
-    const g = /^[a-f0-9]{12}$/.test(id) ? materials.getFolder(id) : null;
-    if (!g || !g.name) return bad(res, 'not_found', 'Папка табылмады', 404);
-    res.set('Cache-Control', 'public, max-age=300');
-    res.json({
-      id: g.id,
-      name: g.name,
-      count: g.count,
-      files: g.files.map((f) => ({ name: f.name, ext: f.ext })),
-      previews: (previewIndex()[g.id] || []).map((p) => ({ url: `/api/preview/${p.img}`, kind: p.kind })),
-    });
-  });
-  app.get('/api/preview/:img', (req, res) => {
-    const img = String(req.params.img);
-    if (!/^[a-f0-9]{12}-[1-9]\.jpg$/.test(img)) return res.status(404).end();
-    res.set('Cache-Control', 'public, max-age=86400');
-    res.sendFile(path.join(previewsDir(), img), { dotfiles: 'allow' }, (err) => {
-      if (err && !res.headersSent) res.status(404).end();
-    });
-  });
-
   app.get('/api/me', noStore, (req, res) => {
     const token = tokenFrom(req);
     const i = info(token);

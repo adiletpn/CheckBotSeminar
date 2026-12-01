@@ -457,25 +457,10 @@ async function step(name, fn) {
       }
     });
 
-    await step('тизер папки: названия файлов и превью видны без оплаты, пути — только по шаблону', async () => {
+    await step('содержимое папок не раскрывается без оплаты (тизер выключен)', async () => {
       const m = await (await anon.req('/api/materials')).json();
-      const sub = m.folders.find((g) => g.name === SUB);
-      fs.mkdirSync(path.join(matDir, '.previews'), { recursive: true });
-      fs.writeFileSync(path.join(matDir, '.previews', `${sub.id}-1.jpg`), Buffer.from([0xff, 0xd8, 0xff, 0xd9]));
-      fs.writeFileSync(path.join(matDir, '.previews', 'index.json'), JSON.stringify({ [sub.id]: [{ img: `${sub.id}-1.jpg`, kind: 'pdf' }] }));
-      const t = await (await anon.req(`/api/teaser/${sub.id}`)).json();
-      assert.equal(t.name, SUB);
-      assert.equal(t.count, 4);
-      assert.deepEqual(t.files.map((f) => f.name).sort(), ['evil.html', 'kiberbulling.pdf', 'trening.pdf', 'zhadnama.pdf']);
-      assert.ok(!('id' in t.files[0]), 'id файлов в тизере не выдаём');
-      assert.equal(t.previews.length, 1);
-      const img = await anon.req(t.previews[0].url);
-      assert.equal(img.status, 200);
-      assert.match(img.headers.get('content-type'), /image\/jpeg/);
-      for (const bad of ['/api/preview/index.json', '/api/preview/..%2F..%2F.env', `/api/preview/${sub.id}-1.png`, '/api/teaser/root', '/api/teaser/0123456789ab'])
-        assert.equal((await anon.req(bad)).status, 404, bad);
-      // скрытая папка .previews не попадает в материалы
-      assert.equal((await (await anon.req('/api/materials')).json()).count, 6);
+      assert.ok(m.folders.every((g) => g.files.length === 0));
+      for (const u of [`/api/teaser/${m.folders[0].id}`, '/api/preview/0123456789ab-1.jpg']) assert.equal((await anon.req(u)).status, 404, u);
     });
 
     await step('ежедневная сводка в Telegram: один раз в день, без дублей', async () => {
