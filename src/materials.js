@@ -110,10 +110,11 @@ function createMaterials({ dir, cacheDir, title, log = console }) {
     return result;
   }
 
-  /** Собрать общий архив заранее (в фоне при старте), чтобы первое скачивание было мгновенным. */
+  /** Собрать архивы заранее (в фоне при старте), чтобы первое скачивание было мгновенным. */
   async function warm() {
     try {
-      await zip(); // продаётся один архив со всем содержимым
+      await zip(); // весь архив
+      for (const g of folders()) if (g.name) await zip(g.id); // и каждая папка отдельно
     } catch (e) {
       log.error?.('[materials] не удалось собрать архивы:', e.message);
     }
