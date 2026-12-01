@@ -64,6 +64,9 @@ function createMaterials({ dir, cacheDir, title, log = console }) {
   }
 
   const get = (id) => list().find((f) => f.id === id);
+  const refresh = () => {
+    cache = { at: 0, files: [] };
+  };
   const getFolder = (id) => folders().find((g) => g.id === id);
 
   const building = new Map();
@@ -116,7 +119,7 @@ function createMaterials({ dir, cacheDir, title, log = console }) {
     }
   }
 
-  return { title, dir, list, folders, get, getFolder, zip, warm };
+  return { title, dir, list, folders, get, getFolder, zip, warm, refresh };
 }
 
 module.exports = { createMaterials };

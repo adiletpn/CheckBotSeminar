@@ -402,6 +402,35 @@ async function step(name, fn) {
       }
     });
 
+    await step('загрузка материалов: без токена/с чужим — 404, с UPLOAD_TOKEN — папка заменяется', async () => {
+      const { execFileSync } = require('child_process');
+      const upDir = path.join(dataDir, 'uploaded');
+      const TOKEN = 'u'.repeat(40);
+      const app4 = createApp({ config: { ...config, materialsDir: upDir, uploadToken: TOKEN }, db, telegram, log: { error: console.error, info() {} } });
+      const s4 = app4.listen(0);
+      await new Promise((r) => s4.once('listening', r));
+      const b = `http://127.0.0.1:${s4.address().port}`;
+      const tar = execFileSync('tar', ['-cf', '-', '-C', matDir, '.'], { env: { ...process.env, COPYFILE_DISABLE: '1' } });
+      const put = (auth) => fetch(`${b}/admin/materials`, { method: 'PUT', headers: auth ? { authorization: auth } : {}, body: tar });
+      try {
+        assert.equal((await put()).status, 404);
+        assert.equal((await put('Bearer ' + 'x'.repeat(40))).status, 404);
+        assert.equal((await fetch(`${b}/api/materials`).then((r) => r.json())).count, 0);
+        const r = await put('Bearer ' + TOKEN);
+        const d = await r.json();
+        assert.equal(r.status, 200, JSON.stringify(d));
+        assert.equal(d.files, 6);
+        const m = await fetch(`${b}/api/materials`).then((x) => x.json());
+        assert.equal(m.count, 6);
+        assert.deepEqual(m.folders.map((g) => g.name), [SUB, '']);
+        // повторная загрузка заменяет содержимое целиком
+        assert.equal((await put('Bearer ' + TOKEN)).status, 200);
+        assert.equal(fs.readdirSync(dataDir).filter((n) => n.startsWith('uploaded.')).length, 0); // временных папок не осталось
+      } finally {
+        s4.close();
+      }
+    });
+
     await step('/reset: чужому — «Рұқсат жоқ»; админ подтверждает → всё стёрто, доступ по старому токену закрыт', async () => {
       await command(STRANGER, '/reset');
       assert.equal(lastCall('sendMessage').payload.text, 'Рұқсат жоқ');

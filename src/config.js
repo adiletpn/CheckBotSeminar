@@ -34,6 +34,7 @@ function loadConfig(overrides = {}) {
     orderRateLimit: int(env.ORDER_RATE_LIMIT, 5),
     trustProxy: int(env.TRUST_PROXY, 1),
     materialsDir,
+    uploadToken: (env.UPLOAD_TOKEN || '').trim(), // для загрузки материалов на сервер (scripts/upload-materials.sh)
     folderTitle: (env.FOLDER_TITLE || 'Семинар материалдары').trim(),
     publicDir,
     kaspiQrPath: path.join(publicDir, 'kaspi-qr.png'),

@@ -17,6 +17,8 @@ const app = createApp({ config, db, telegram, materials });
 const server = app.listen(config.port, () => {
   console.log(`[http] сайт запущен: http://localhost:${config.port}  (данные: ${config.dataDir})`);
 });
+// загрузка материалов (сотни МБ) может идти долго
+server.requestTimeout = 60 * 60 * 1000;
 telegram.start();
 // собрать ZIP-архивы заранее, чтобы первое скачивание было мгновенным
 setTimeout(() => materials.warm(), 3000).unref();

@@ -1,3 +1,6 @@
-# railway up загружает папку private/, даже если она в .gitignore
-!private/
-!private/*
+# Материалы НЕ загружаются через `railway up` (слишком большие, Railway отвечает 413).
+# Они хранятся на Volume и заливаются скриптом: scripts/upload-materials.sh
+private/
+data/
+node_modules/
+.env

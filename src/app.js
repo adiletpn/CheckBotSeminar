@@ -6,6 +6,8 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const { rateLimit } = require('express-rate-limit');
 const contentDisposition = require('content-disposition');
+const crypto = require('crypto');
+const { spawn } = require('child_process');
 const { normalizePhone } = require('./phone');
 const { createMaterials } = require('./materials');
 
@@ -195,6 +197,49 @@ function createApp({ config, db, telegram, materials, log = console }) {
   }
   app.get('/api/download/:fileId', sendOne('attachment'));
   app.get('/api/view/:fileId', sendOne('inline'));
+
+  // ---------- загрузка материалов на сервер (только с UPLOAD_TOKEN) ----------
+  // tar-поток → временная папка → атомарная замена MATERIALS_DIR. См. scripts/upload-materials.sh
+  let uploading = false;
+  app.put('/admin/materials', async (req, res) => {
+    const expected = config.uploadToken;
+    const given = String(req.get('authorization') || '').replace(/^Bearer\s+/i, '');
+    const ok = expected.length >= 16 && given.length === expected.length && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(expected));
+    if (!ok) return res.status(404).type('text').send('Not found');
+    if (uploading) return bad(res, 'busy', 'Загрузка уже идёт', 409);
+    uploading = true;
+    const dir = config.materialsDir;
+    const tmp = `${dir}.incoming-${Date.now()}`;
+    const old = `${dir}.old-${Date.now()}`;
+    try {
+      fs.mkdirSync(tmp, { recursive: true });
+      await new Promise((resolve, reject) => {
+        // GNU tar не распаковывает пути с «..» и абсолютные пути; владельца и права не переносим
+        const t = spawn('tar', ['-x', '-f', '-', '-C', tmp, '--no-same-owner', '--no-same-permissions'], { stdio: ['pipe', 'ignore', 'pipe'] });
+        let err = '';
+        t.stderr.on('data', (d) => (err += d));
+        t.on('error', reject);
+        t.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`tar: ${code} ${err.slice(0, 300)}`))));
+        req.on('aborted', () => t.kill());
+        req.pipe(t.stdin);
+      });
+      if (fs.existsSync(dir)) fs.renameSync(dir, old);
+      fs.renameSync(tmp, dir);
+      fs.rmSync(old, { recursive: true, force: true });
+      materials.refresh();
+      const files = materials.list();
+      const size = files.reduce((n, f) => n + f.size, 0);
+      log.info?.(`[materials] загружено: ${files.length} файл(ов), ${humanSize(size)}`);
+      materials.warm(); // собрать архив в фоне
+      res.json({ ok: true, files: files.length, size: humanSize(size), folders: materials.folders().map((g) => `${g.name || '(корень)'}: ${g.count}`) });
+    } catch (e) {
+      fs.rmSync(tmp, { recursive: true, force: true });
+      log.error?.('[materials] загрузка не удалась:', e.message);
+      res.status(500).json({ ok: false, error: e.message });
+    } finally {
+      uploading = false;
+    }
+  });
 
   // ---------- статика (только public/) ----------
   app.use(express.static(config.publicDir, { index: 'index.html', extensions: false }));
