@@ -814,10 +814,14 @@ if(/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Line\/|; wv\)/
     setTimeout(go,2400); // страховка
   };
   el.addEventListener('click',finish);
+  setTimeout(()=>{try{prepare(el)}catch{}},2050);
   setTimeout(finish,2500);
 
   // рисуем буквы на небольшом скрытом canvas (только область текста), превращаем пиксели в точки и отпускаем их вверх
-  function dissolve(box,onGone){
+  let prepared=null;
+  function prepare(box){
+    if(prepared!==null)return prepared;
+    prepared=false;
     const inc=box.querySelector('.in-c');if(!inc)return false;
     const R=inc.getBoundingClientRect(),PAD=6,RISE=220,SIDE=40;
     const ox=Math.floor(R.left-PAD),oy=Math.floor(R.top-PAD),ow=Math.ceil(R.width+PAD*2),oh=Math.ceil(R.height+PAD*2);
@@ -859,6 +863,12 @@ if(/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Line\/|; wv\)/
         s:step*.9+Math.random()*.6,ph:Math.random()*6.28,life:700+Math.random()*500});
     }
     const G=[...groups.entries()],total=pts.length;
+    prepared={inc,R,ox,minX,span,G,total,step,cx,cy,cw,chh,dpr};
+    return prepared;
+  }
+  function dissolve(box,onGone){
+    const P0=prepare(box);if(!P0)return false;
+    const {inc,R,ox,minX,span,G,total,step,cx,cy,cw,chh,dpr}=P0;
     const cv=document.createElement('canvas');
     cv.style.cssText=`position:fixed;left:${cx}px;top:${cy}px;width:${cw}px;height:${chh}px;z-index:41;pointer-events:none`;
     cv.width=Math.round(cw*dpr);cv.height=Math.round(chh*dpr);const x=cv.getContext('2d');x.scale(dpr,dpr);
