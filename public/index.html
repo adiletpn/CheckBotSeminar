@@ -744,14 +744,16 @@ function showFail(p){
   const startPage=()=>{root.classList.remove('intro-on');root.classList.add('enter');setTimeout(()=>root.classList.remove('enter'),3600)};
   const finish=()=>{
     if(done)return;done=true;
-    if(!dissolve(el)){el.classList.add('out');setTimeout(()=>el.remove(),900)}
-    setTimeout(startPage,380);
+    // главный экран появляется только когда текст испарился
+    let started=false;const go=()=>{if(!started){started=true;startPage()}};
+    if(!dissolve(el,go)){el.classList.add('out');setTimeout(()=>el.remove(),900);setTimeout(go,700)}
+    setTimeout(go,2400); // страховка
   };
   el.addEventListener('click',finish);
   setTimeout(finish,2500);
 
   // рисуем буквы на скрытом canvas, превращаем пиксели в точки и отпускаем их вверх
-  function dissolve(box){
+  function dissolve(box,onGone){
     const W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
     const off=document.createElement('canvas');off.width=W;off.height=H;
     const o=off.getContext('2d',{willReadFrequently:true});if(!o)return false;
@@ -778,9 +780,9 @@ function showFail(p){
     let minX=W,maxX=0;for(const q of pts){if(q[0]<minX)minX=q[0];if(q[0]>maxX)maxX=q[0]}
     const span=Math.max(1,maxX-minX);
     const P=pts.map(([x,y,r,g,b,a])=>({x,y,c:`rgb(${r},${g},${b})`,a,
-      d:(x-minX)/span*520+Math.random()*260,        // волна слева направо
+      d:(x-minX)/span*450+Math.random()*200,        // волна слева направо
       vx:(Math.random()-.5)*.5,vy:-(.35+Math.random()*1.1),
-      s:step*.9+Math.random()*.6,ph:Math.random()*6.28,life:900+Math.random()*700}));
+      s:step*.9+Math.random()*.6,ph:Math.random()*6.28,life:700+Math.random()*500}));
     const cv=document.createElement('canvas');
     cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:41;pointer-events:none';
     cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
@@ -790,7 +792,7 @@ function showFail(p){
     (function tick(now){
       const t=now-t0;let alive=0;x.clearRect(0,0,W,H);
       // настоящий текст стирается мягкой маской по фронту волны — дальше вместо него летят точки
-      const front=minX-incL+span*Math.max(0,t-120)/520;
+      const front=minX-incL+span*Math.max(0,t-100)/450;
       const m=`linear-gradient(90deg,transparent ${front-24}px,#000 ${front+24}px)`;
       inc.style.webkitMaskImage=inc.style.maskImage=m;
       if(t>900)inc.style.opacity='0';
@@ -804,6 +806,7 @@ function showFail(p){
         x.globalAlpha=q.a*(1-f)*(1-f*.3);x.fillStyle=q.c;x.fillRect(px,py,sz,sz);
       }
       x.globalAlpha=1;
+      if(onGone&&alive<P.length*.06){onGone();onGone=null}   // почти всё испарилось
       if(alive&&t<3000)requestAnimationFrame(tick);else{cv.remove();box.remove()}
     })(t0);
     setTimeout(()=>{cv.remove();box.remove()},3400); // страховка
